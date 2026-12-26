@@ -151,6 +151,7 @@ class Target:
     spec: dict
     pattern: re.Pattern          # matches local filenames that belong to this target
     channel: str = "stable"      # "stable" or "beta"
+    older: Optional[re.Pattern] = None      # names that only older versions had
 
     @property
     def key(self) -> str:
@@ -220,6 +221,9 @@ class Entry:
             for t in self.targets + self.beta_targets:
                 if t.pattern.search(name):
                     return t
+        for t in self.targets:
+            if t.older and t.older.search(filename):
+                return t
         for rx in self.extra_match:
             if rx.search(filename):
                 return Target([], {}, rx)
@@ -236,7 +240,8 @@ def _entry_from_dict(d: dict) -> Entry:
         local_rx = t.get("file") or t.get("asset")
         if not local_rx:
             raise ValueError(f"{d['id']}: each target needs 'asset' or 'file'")
-        targets.append(Target(list(t["platforms"]), t, _compile(local_rx)))
+        targets.append(Target(list(t["platforms"]), t, _compile(local_rx),
+                              older=_compile(t["older"]) if t.get("older") else None))
         if "beta" in t:
             # The beta build: same source as stable, with any fields the "beta" object overrides.
             spec = {k: v for k, v in t.items() if k != "beta"}
@@ -624,8 +629,11 @@ def with_version(filename: str, version: str) -> str:
 
 def without_version(filename: str) -> str:
     """googlechrome-159.0.8154.113.dmg -> googlechrome.dmg"""
+    rx = re.compile(r"-\d+(?:\.\d+)+(?:-(?:alpha|beta|rc|insider)[.\d]*)?$", re.I)
+    if rx.search(filename):                 # a Linux program without an extension
+        return rx.sub("", filename)
     stem, ext = split_ext(filename)
-    return re.sub(r"-\d+(?:\.\d+)+(?:-(?:alpha|beta|rc|insider)[.\d]*)?$", "", stem, flags=re.I) + ext
+    return rx.sub("", stem) + ext
 
 
 def split_ext(name: str) -> tuple[str, str]:
@@ -641,6 +649,41 @@ def _filename_from_headers(headers, final_url: str) -> str:
     if m:
         return os.path.basename(urllib.parse.unquote(m.group(1).strip()))
     return os.path.basename(urllib.parse.unquote(urllib.parse.urlparse(final_url).path))
+
+
+def _gh_answers_path() -> str:
+    return os.path.join(config_dir(), "github-answers.json")
+
+
+def _load_gh_answers() -> dict:
+    """GitHub's recent answers: {address: [time, answer]}."""
+    try:
+        with open(_gh_answers_path(), encoding="utf-8") as f:
+            data = json.load(f)
+        return {u: v for u, v in data.items() if isinstance(v, list) and len(v) == 2 and isinstance(v[0], (int, float))}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def _save_gh_answer(url: str, data) -> None:
+    now = time.time()
+    answers = {u: v for u, v in _load_gh_answers().items() if 0 <= now - v[0] < 86400}
+    answers[url] = [now, data]
+    path = _gh_answers_path()
+    try:
+        with open(path + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(answers, f)
+        os.replace(path + ".tmp", path)
+    except OSError:
+        pass                            # only saves lookups, so not worth failing for
+
+
+def _gh_trim(rel: dict) -> dict:
+    """Only the parts of a release that are used here."""
+    out = {k: rel.get(k) for k in ("tag_name", "draft", "prerelease")}
+    out["assets"] = [{k: a.get(k) for k in ("id", "name", "size", "digest", "updated_at", "browser_download_url")}
+                     for a in rel.get("assets", [])]
+    return out
 
 
 class Resolver:
@@ -678,6 +721,10 @@ class Resolver:
     def _gh_get(self, url: str):
         if url in self._gh_cache:
             return self._gh_cache[url]
+        saved = _load_gh_answers().get(url)
+        if saved and 0 <= time.time() - saved[0] < 3600:    # GitHub only allows 60 lookups an hour
+            self._gh_cache[url] = saved[1]
+            return saved[1]
         headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
         if self.token:
             headers["Authorization"] = f"Bearer {self.token}"
@@ -685,10 +732,15 @@ class Resolver:
             data = _read_json(url, headers)
         except urllib.error.HTTPError as e:
             if e.code in (403, 429):
+                if saved and 0 <= time.time() - saved[0] < 86400:
+                    self._gh_cache[url] = saved[1]
+                    return saved[1]
                 raise UpdateError("GitHub API rate limit reached (60 requests/hour without a "
                                   "token). Add a GitHub token in Settings or try later.") from e
             raise
+        data = [_gh_trim(x) for x in data] if isinstance(data, list) else _gh_trim(data)
         self._gh_cache[url] = data
+        _save_gh_answer(url, data)
         return data
 
     def _github(self, target: Target) -> Resolved:
@@ -716,7 +768,7 @@ class Resolver:
                     digest = a.get("digest") or ""
                     sha = digest.split(":", 1)[1] if digest.startswith("sha256:") else ""
                     tag = rel.get("tag_name", "")
-                    version = guess_version(tag) or tag
+                    version = guess_version(tag) or guess_version(a["name"]) or tag
                     return Resolved(a["browser_download_url"], a["name"], version,
                                     f"{tag}|{a.get('id')}|{a.get('updated_at')}",
                                     int(a.get("size") or 0), sha)
@@ -775,16 +827,16 @@ class Resolver:
         if not version and target.spec.get("version_url"):      # the vendor's own list of versions
             try:
                 with _open(target.spec["version_url"]) as r:
-                    m = re.search(r'"(?:productVersion|version)":\s*"(\d+(?:\.\d+)+[\w.\-]*)"',
-                                  r.read(65536).decode("utf-8", "replace"))
+                    m = re.search(target.spec.get("version_find") or r'"(?:productVersion|version)":\s*"(\d+(?:\.\d+)+[\w.\-]*)"',
+                                  r.read(1 << 20).decode("utf-8", "replace"))
                 version = m.group(1) if m else ""
             except OSError:
                 pass                    # only used for the file name, so not worth failing for
         sha = ""
         if target.spec.get("sha256_url"):
             with _open(target.spec["sha256_url"]) as r:
-                m = re.search(r"\b([0-9a-fA-F]{64})\b\s+\*?(\S+)", r.read(4096).decode("ascii", "replace"))
-            if not m or m.group(2) != filename:
+                m = re.search(r"\b([0-9a-fA-F]{64})\b\s+\*?([^\r\n]+)", r.read(4096).decode("ascii", "replace"))
+            if not m or m.group(2).strip() != filename:
                 raise UpdateError("The published checksum does not match this file name yet; try again later")
             sha = m.group(1).lower()
         fp = "|".join(x for x in (final, headers.get("ETag", ""), headers.get("Last-Modified", ""),
@@ -798,7 +850,7 @@ class Resolver:
 
         def hrefs(page):
             with _open(page) as r:
-                return re.findall(r'href="([^"]+)"', r.read().decode("utf-8", "replace"), re.I)
+                return re.findall(spec.get("href") or r'href="([^"]+)"', r.read().decode("utf-8", "replace"), re.I)
 
         def version_of(name):
             m = re.search(spec["version"], name) if spec.get("version") else None
@@ -829,12 +881,12 @@ class Resolver:
         if not names:
             raise UpdateError(f"Nothing matching /{spec['asset']}/ at {spec['index']}")
         name, href = max(names, key=vkey)
-        url = urllib.parse.urljoin(index, href)
+        url = spec["base"] + name if spec.get("base") else urllib.parse.urljoin(index, href)
         sha, size = "", 0
         if spec.get("sha256_file"):
             with _open(urllib.parse.urljoin(index, spec["sha256_file"])) as r:
                 sums = r.read().decode("utf-8", "replace")
-            m = re.search(r"^([0-9a-fA-F]{64})\s+\*?(?:\./)?" + re.escape(name) + r"\s*$", sums, re.M)
+            m = re.search(r"^([0-9a-fA-F]{64})\s+\*?(?:[\w.\-]+/)*" + re.escape(name) + r"\s*$", sums, re.M)
             if not m:
                 raise UpdateError("The published checksum list does not have this file yet; try again later")
             sha = m.group(1).lower()
@@ -1004,6 +1056,16 @@ def file_version(name: str) -> str:
     return date.group(0) if date else guess_version(name)
 
 
+def version_with(target: Target):
+    """How to read the version from this target's file names; some entries say where it is."""
+    rx = target.spec.get("version")
+
+    def version(name):
+        m = re.search(rx, name) if rx and not OLDER_RX.search(name) else None
+        return m.group(0) if m else file_version(name)
+    return version
+
+
 def _is_newer(a: str, b: str, version=None) -> Optional[bool]:
     """Is file name a a newer version than file name b? None when the names don't tell."""
     version = version or file_version
@@ -1046,14 +1108,6 @@ def _find_older(folder: str, entries: list) -> list:
     betas = {rec.get("filename") for k, rec in state.items() if k.endswith(":beta")}
     files = [lf for lf in scan(folder, entries)
              if lf.entry and not lf.entry.paid and lf.target.platforms]
-
-    def version_with(target):            # some catalog entries say where the version is in the name
-        rx = target.spec.get("version")
-
-        def version(name):
-            m = re.search(rx, name) if rx and not OLDER_RX.search(name) else None
-            return m.group(0) if m else file_version(name)
-        return version
 
     def is_beta(lf):
         return lf.target.channel == "beta" or lf.name in betas or bool(PRERELEASE_RX.search(lf.name))
@@ -1347,6 +1401,9 @@ class Updater:
                     return m.group(0).lower() if m else None
                 old = [lf for lf in old if release(lf.plain) == release(original)]
             for lf in old:
+                if _is_newer(lf.plain, original, version_with(t)):      # e.g. a test version: never go back
+                    self.emit("log", f"  kept {lf.name}: it is newer than {res.filename}")
+                    continue
                 if lf.name != res.filename and file_info(lf.path):
                     os.remove(lf.path)
                     s.deleted.append(lf.name)

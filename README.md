@@ -124,8 +124,10 @@ Press **Edit custom catalog**. That opens `catalog.custom.json` in your settings
 | `sha256_file` | Optional, `html-index` only: name of the checksum list next to the file, such as `SHA256SUMS` |
 | `line` | Optional: regular expression for the release. Old versions are only deleted automatically within the same release |
 | `asset` / `file` | Regular expression. Also used to find the **old** copies to delete, so make it specific |
-| `version` | Optional, `direct` only: regular expression that finds the version in the file name or URL |
-| `version_url` | Optional, `direct` only: the vendor's list of versions, for files whose name has no version number |
+| `older` | Optional: regular expression for names that only older versions had, so that they count as old copies |
+| `version` | Optional: regular expression that finds the version in the file name (or URL) |
+| `version_url`, `version_find` | Optional, `direct` only: the vendor's page or list with the version, for files whose name has no version number, and a regular expression that finds it there |
+| `href`, `base` | Optional, `html-index` only: regular expression that finds the links on the page, and the address the files are under |
 | `sha256_url` | Optional, `direct` only: address of the vendor's published SHA-256 for the latest file |
 | `rename` | Optional; avoids name clashes, e.g. `"{stem} ARM64{ext}"` |
 | `beta` | Optional. Enables the beta button for this target. Its fields override the stable ones, e.g. `{"url": ".../beta"}`, or for GitHub `{"asset": "^App-[\\d.]+-beta\\d+\\.exe$"}`. Use `{}` when pre-releases have the same file names. Beta files must have names that can't be confused with stable ones |
@@ -143,7 +145,7 @@ Only add sources you trust: the vendor's own site or the project's official GitH
 * It never looks inside a subfolder you haven't chosen, and never deletes paid (commercial) software.
 * Updating a beta never deletes the stable installer, and updating stable never deletes the beta.
 * Old versions are only deleted **after** the new file has fully downloaded and passed verification.
-* The GitHub API allows 60 lookups an hour without a login. If you track a lot of software, add a free GitHub token (no permissions needed) in the app.
+* The GitHub API allows 60 lookups an hour without a login. Its answers are remembered for an hour, so checking first and updating afterwards counts once. If you track a lot of software, add a free GitHub token (no permissions needed) in the app.
 
 ## Building it yourself
 
