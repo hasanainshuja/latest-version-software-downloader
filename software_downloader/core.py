@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Optional
 
 APP_NAME = "Latest Version Software Downloader"
-APP_VERSION = "1.2.1"
+APP_VERSION = "1.0"
 USER_AGENT = f"LatestVersionSoftwareDownloader/{APP_VERSION}"
 OTHER_SYSTEM = "Skipped (other system)"
 STATE_FILE = ".offline-updater-state.json"
@@ -551,7 +551,7 @@ def load_state(folder: str) -> dict:
             state = json.load(f)
     except (OSError, ValueError):
         return {}
-    # Up to version 1.0, Mac installers that run on every Mac were recorded for Intel Macs as well.
+    # In the earliest builds, Mac installers that run on every Mac were recorded for Intel Macs as well.
     return {k.replace("macos-x64,macos-arm64", "macos-arm64"): v for k, v in state.items()}
 
 
