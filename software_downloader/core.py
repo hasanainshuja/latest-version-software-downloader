@@ -34,8 +34,11 @@ PLATFORMS = {
     "macos-arm64": "macOS Apple Silicon",
     "linux-x64": "Linux x64",
     "linux-arm64": "Linux ARM64",
+    "os-x64": "OS images x64",
+    "os-arm64": "OS images ARM64",
     "raspberry-pi": "Raspberry Pi image",
 }
+OS_PLATFORMS = ("os-x64", "os-arm64", "raspberry-pi")       # whole operating systems, not programs
 
 # Files the scanner should never treat as software.
 IGNORED_SUFFIXES = (".part", ".part.json", ".tmp", ".crdownload")
@@ -107,6 +110,7 @@ DEFAULT_CONFIG = {
     "untracked": [],        # catalog ids the user explicitly unticked
     "beta": [],             # catalog ids that also get the beta/experimental build
     "subfolders": {},       # subfolder name -> systems it holds; all other subfolders are left alone
+    "os_folder": "",        # optional separate folder for operating system images
     "sort": ["", False],    # column the table is sorted by ("" = standard order), reversed?
     "delete_old": True,
     "github_token": "",
@@ -330,7 +334,9 @@ def scan(folder: str, entries: list) -> list:
 
 
 def chosen_subfolders(cfg: dict, entries: list) -> dict:
-    """Subfolders the user asked the app to look after: name -> set of systems. Never paid software."""
+    """Other folders the user asked the app to look after: name -> set of systems. Never paid software.
+    The operating systems folder may be anywhere: it is listed by its full path, which os.path.join()
+    leaves as it is, or by its name when it is a subfolder of the main folder."""
     out, chosen = {}, cfg.get("subfolders")
     for name, systems in (chosen.items() if isinstance(chosen, dict) else ()):
         systems = {p for p in systems if p in PLATFORMS} if isinstance(systems, list) else set()
@@ -338,7 +344,21 @@ def chosen_subfolders(cfg: dict, entries: list) -> dict:
                 and os.path.isdir(os.path.join(cfg["folder"], name))
                 and not any(e.paid and e.matches_name(name) for e in entries)):
             out[name] = systems
+    path = os_folder(cfg)
+    if path and os.path.isdir(path):
+        def same(a, b):
+            return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+        if not same(path, cfg["folder"]):
+            if same(os.path.dirname(path), cfg["folder"]):
+                path = next((n for n in out if same(os.path.join(cfg["folder"], n), path)), os.path.basename(path))
+            # First, so that images go here even if a subfolder is ticked for them too.
+            out = {path: out.pop(path, set()) | set(OS_PLATFORMS), **out}
     return out
+
+
+def os_folder(cfg: dict) -> str:
+    path = cfg.get("os_folder")
+    return os.path.normpath(path) if isinstance(path, str) and os.path.isabs(path) else ""
 
 
 def scan_all(folder: str, entries: list, subs) -> list:
@@ -359,6 +379,8 @@ def guess_systems(name: str) -> list:
     x64 = bool(words & {"x64", "x86", "amd64", "intel"})
     if words & {"raspberry", "raspberrypi", "raspios", "rpi"}:
         return ["raspberry-pi"]
+    if words & {"iso", "isos"} or {"operating", "systems"} <= words or {"operating", "system"} <= words:
+        return list(OS_PLATFORMS)
     if words & {"mac", "macos", "macosx", "osx", "macs", "apple"}:
         system, arm = "macos", arm or "silicon" in words
     elif words & {"linux", "ubuntu", "debian", "fedora", "mint", "cachyos"}:
@@ -501,6 +523,8 @@ class Resolver:
             res = self._direct(target)
         elif kind == "html-index":
             res = self._html_index(target)
+        elif kind == "fedora":
+            res = self._fedora(target)
         else:
             raise UpdateError(f"Unknown source type '{kind}'")
         rename = target.spec.get("rename")
@@ -624,23 +648,53 @@ class Resolver:
     # -- plain HTML directory listings (e.g. VideoLAN) ---------------------- #
     def _html_index(self, target: Target) -> Resolved:
         spec = target.spec
-        index = spec["index"]
-        with _open(index) as r:
-            html = r.read().decode("utf-8", "replace")
         asset_rx = _compile(spec["asset"])
-        names = set()
-        for href in re.findall(r'href="([^"]+)"', html, re.I):
-            name = os.path.basename(urllib.parse.unquote(href.split("?")[0]))
-            if asset_rx.search(name):
-                names.add((name, href))
-        if not names:
-            raise UpdateError(f"Nothing matching /{spec['asset']}/ at {index}")
+
+        def hrefs(page):
+            with _open(page) as r:
+                return re.findall(r'href="([^"]+)"', r.read().decode("utf-8", "replace"), re.I)
+
+        def version_of(name):
+            m = re.search(spec["version"], name) if spec.get("version") else None
+            return m.group(0) if m else guess_version(name)
 
         def vkey(item):
-            return [int(x) for x in re.findall(r"\d+", guess_version(item[0]) or "0")]
+            return [int(x) for x in re.findall(r"\d+", version_of(item[0]) or "0")]
+
+        pages = [spec["index"]]
+        if spec.get("dir"):          # one folder per release: newest first, until one has the file
+            dirs = {h for h in hrefs(spec["index"]) if re.search(spec["dir"], h)}
+            dirs = sorted(dirs, key=lambda h: [int(x) for x in re.findall(r"\d+", h)], reverse=True)
+            pages = [urllib.parse.urljoin(spec["index"], d + spec.get("path", "")) for d in dirs[:4]]
+        names, index = set(), spec["index"]
+        for index in pages:
+            try:
+                found = hrefs(index)
+            except urllib.error.HTTPError as ex:
+                if ex.code != 404 or not spec.get("dir"):
+                    raise
+                continue             # a release that is still being prepared
+            for href in found:
+                name = os.path.basename(urllib.parse.unquote(href.split("?")[0]))
+                if asset_rx.search(name):
+                    names.add((name, href))
+            if names:
+                break
+        if not names:
+            raise UpdateError(f"Nothing matching /{spec['asset']}/ at {spec['index']}")
         name, href = max(names, key=vkey)
         url = urllib.parse.urljoin(index, href)
-        sha = ""
+        sha, size = "", 0
+        if spec.get("sha256_file"):
+            with _open(urllib.parse.urljoin(index, spec["sha256_file"])) as r:
+                sums = r.read().decode("utf-8", "replace")
+            m = re.search(r"^([0-9a-fA-F]{64})\s+\*?(?:\./)?" + re.escape(name) + r"\s*$", sums, re.M)
+            if not m:
+                raise UpdateError("The published checksum list does not have this file yet; try again later")
+            sha = m.group(1).lower()
+        if spec.get("dir") or spec.get("sha256_file"):      # big images: know the size before starting
+            with _open(url, method="HEAD") as r:
+                size = int(r.headers.get("Content-Length") or 0)
         if spec.get("sha256_suffix"):
             try:
                 with _open(url + spec["sha256_suffix"]) as r:
@@ -648,8 +702,22 @@ class Resolver:
                     sha = m.group(0).lower() if m else ""
             except urllib.error.URLError:
                 pass
-        version = guess_version(name)
-        return Resolved(url, name, version, f"{url}|{sha}", 0, sha)
+        return Resolved(url, name, version_of(name), f"{url}|{sha}", size, sha)
+
+    # -- Fedora's own list of releases -------------------------------------- #
+    def _fedora(self, target: Target) -> Resolved:
+        spec = target.spec
+        best = None
+        for item in _read_json("https://fedoraproject.org/releases.json"):
+            name = os.path.basename(item.get("link", ""))
+            if (item.get("arch") == spec["arch"] and str(item.get("version", "")).isdigit()    # not "45 Beta"
+                    and target.pattern.search(name) and (best is None or int(item["version"]) > int(best["version"]))):
+                best = item
+        if not best or not re.fullmatch(r"[0-9a-fA-F]{64}", best.get("sha256") or ""):
+            raise UpdateError("Fedora's release list has no matching image with a checksum")
+        name = os.path.basename(best["link"])
+        return Resolved(best["link"], name, re.search(spec["version"], name).group(0), best["sha256"],
+                        int(best.get("size") or 0), best["sha256"].lower())
 
 
 # --------------------------------------------------------------------------- #
@@ -789,8 +857,10 @@ def file_version(name: str) -> str:
     return date.group(0) if date else guess_version(name)
 
 
-def _is_newer(a: str, b: str) -> Optional[bool]:
+def _is_newer(a: str, b: str, version=None) -> Optional[bool]:
     """Is file name a a newer version than file name b? None when the names don't tell."""
+    version = version or file_version
+
     def digits(text):
         return [int(x) for x in re.findall(r"\d+", text)]
 
@@ -804,7 +874,7 @@ def _is_newer(a: str, b: str) -> Optional[bool]:
 
     if re.sub(r"\d+", "#", a.lower()) == re.sub(r"\d+", "#", b.lower()):
         return digits(a) > digits(b)                 # same name apart from the numbers
-    va, vb = file_version(a), file_version(b)
+    va, vb = version(a), version(b)
     if not (va[:1].isdigit() and vb[:1].isdigit()):
         return None
     return key(va) > key(vb)
@@ -830,6 +900,14 @@ def _find_older(folder: str, entries: list) -> list:
     files = [lf for lf in scan(folder, entries)
              if lf.entry and not lf.entry.paid and lf.target.platforms]
 
+    def version_with(target):            # some catalog entries say where the version is in the name
+        rx = target.spec.get("version")
+
+        def version(name):
+            m = re.search(rx, name) if rx and not OLDER_RX.search(name) else None
+            return m.group(0) if m else file_version(name)
+        return version
+
     def is_beta(lf):
         return lf.target.channel == "beta" or lf.name in betas or bool(PRERELEASE_RX.search(lf.name))
 
@@ -837,7 +915,7 @@ def _find_older(folder: str, entries: list) -> list:
     for lf in files:
         if lf.name in current:
             continue
-        best = None
+        best, version = None, version_with(lf.target)
         for other in files:
             if (other is lf or other.set_aside or other.entry is not lf.entry
                     or other.target.platforms != lf.target.platforms
@@ -846,14 +924,14 @@ def _find_older(folder: str, entries: list) -> list:
             if lf.set_aside and OLDER_RX.sub("", lf.name) == other.name:
                 newer, certain = True, True
             else:
-                newer, certain = _is_newer(other.name, lf.name), True
+                newer, certain = _is_newer(other.name, lf.name, version), True
                 if newer is None:       # no version in a name: older only if the app's own copy came later
                     newer = other.name in current and is_beta(other) == is_beta(lf) and lf.mtime < other.mtime
                     certain = False
             if newer and (best is None or (certain and not best.certain)
-                          or (certain == best.certain and (other.name in current, bool(_is_newer(other.name, best.newer.name)))
+                          or (certain == best.certain and (other.name in current, bool(_is_newer(other.name, best.newer.name, version)))
                               > (best.newer.name in current, False))):
-                best = OlderFile(lf, file_version(lf.name), other, certain)
+                best = OlderFile(lf, version(lf.name), other, certain)
         if best:
             out.append(best)
     return out
@@ -917,6 +995,11 @@ class Updater:
         states = {name: load_state(os.path.join(self.folder, name)) for name in ("", *subs)}
         selected = self.selected_entries(files)
         platforms = set(self.cfg.get("platforms") or [current_platform()])
+        wanted = os_folder(self.cfg)
+        if wanted and not os.path.isdir(wanted) and platforms & set(OS_PLATFORMS):
+            platforms -= set(OS_PLATFORMS)         # e.g. a drive that isn't connected: don't put images elsewhere
+            s.failed.append(("Operating systems folder", f"{wanted} was not found, so its images were skipped"))
+            self.emit("log", f"  ERROR: {wanted} was not found, so operating system images were skipped")
         beta_ids = set(self.cfg.get("beta", []))
 
         s.skipped_folders = [sf.name for sf in list_subfolders(self.folder, self.entries, with_size=False)
@@ -1094,6 +1177,12 @@ class Updater:
                           "sha256": res.sha256, "downloaded": time.strftime("%Y-%m-%d %H:%M")}
 
         if self.cfg.get("delete_old", True):
+            line = t.spec.get("line")       # operating systems: replace 26.04 by 26.04.1, but keep 24.04
+            if line:
+                def release(name):
+                    m = re.search(line, name, re.I)
+                    return m.group(0).lower() if m else None
+                old = [lf for lf in old if release(lf.name) == release(res.filename)]
             for lf in old:
                 if lf.name != res.filename and os.path.exists(lf.path):
                     os.remove(lf.path)

@@ -223,7 +223,7 @@ class App(tk.Tk):
         ttk.Entry(top, textvariable=self.folder_var).pack(side="left", fill="x", expand=True, padx=6, pady=6)
         ttk.Button(top, text="Browse...", command=self.browse).pack(side="left", padx=2)
         ttk.Button(top, text="Open folder", command=self.open_folder).pack(side="left", padx=2)
-        self.subs_btn = ttk.Button(top, text="Subfolders...", command=self.choose_subfolders)
+        self.subs_btn = ttk.Button(top, text="More folders...", command=self.choose_subfolders)
         self.subs_btn.pack(side="left", padx=(2, 6))
 
         plat = ttk.LabelFrame(self, text="Download installers for")
@@ -370,10 +370,6 @@ class App(tk.Tk):
     def choose_subfolders(self):
         self.refresh_scan()
         names = [sf.name for sf in self.subs if not (sf.entry and sf.entry.paid)]
-        if not names:
-            messagebox.showinfo("Subfolders", "There are no subfolders to choose here. Make one in your software "
-                                "folder first, for example 'Mac Software'. (Paid software folders are never offered.)")
-            return
         SubfolderWindow(self, names)
 
     def find_older(self):
@@ -416,8 +412,8 @@ class App(tk.Tk):
         unknown = sum(1 for lf in self.files if not lf.entry)
         self.log(f"[{time.strftime('%H:%M:%S')}] Scanned {folder}: {len(self.files)} file(s), "
                  f"{len(self.files) - unknown} recognised, {unknown} not recognised, "
-                 f"{len(self.subs) - len(self.chosen())} subfolder(s) left alone"
-                 + (f", {len(self.chosen())} looked after." if self.chosen() else "."))
+                 f"{sum(sf.name not in self.chosen() for sf in self.subs)} subfolder(s) left alone"
+                 + (f". Also looking after: {', '.join(self.chosen())}." if self.chosen() else "."))
 
     def sort_by(self, col: str):
         """Click on a heading: sort by it; again: reverse; a third time: back to the standard order."""
@@ -510,6 +506,8 @@ class App(tk.Tk):
                     rows.append(("file:" + lf.rel, ("other",),
                                  ("-", "(not recognised)", lf.rel, LEFT_ALONE, "", "", "")))
             chosen = self.chosen()
+            for path in (n for n in chosen if os.path.isabs(n)):
+                rows.append(("dir:" + path, (), ("-", "(operating systems folder)", path, "Looked after", "", "", "")))
             for sf in self.subs:
                 if sf.name in chosen:
                     systems = ", ".join(label for p, label in core.PLATFORMS.items() if p in chosen[sf.name])
@@ -615,9 +613,9 @@ class App(tk.Tk):
             self.desc_var.set("Click a column heading to group by it, again to reverse, "
                               "a third time for the standard order.")
         elif sel and sel[0] not in self.by_id:
-            self.desc_var.set(("The app looks after this subfolder. Use 'Subfolders...' to change that."
+            self.desc_var.set(("The app looks after this folder. Use 'More folders...' to change that."
                                if sel[0][4:] in self.chosen() else
-                               "This subfolder is never scanned, updated or deleted. Use 'Subfolders...' if it "
+                               "This subfolder is never scanned, updated or deleted. Use 'More folders...' if it "
                                "holds installers you want kept up to date.") if sel[0].startswith("dir:") else
                               "The app does not know this file, so it never changes or deletes it. "
                               "Use 'Edit custom catalog' to add it.")
@@ -834,16 +832,23 @@ class SubfolderWindow(tk.Toplevel):
         saved = app.cfg.get("subfolders") or {}
         # Folders that were never set up get a suggestion from their name; it counts only after Save.
         self.systems = {n: set(saved[n] if n in saved else core.guess_systems(n)) for n in names}
-        self.title("Subfolders")
+        self.title("More folders")
         self.transient(app)
-        width = min(px(960), int(self.winfo_screenwidth() * 0.95))
-        height = min(px(420), int(self.winfo_screenheight() * 0.8))
+        width = min(px(1010), int(self.winfo_screenwidth() * 0.95))
+        height = min(px(500), int(self.winfo_screenheight() * 0.8))
         self.geometry(f"{width}x{height}+{max(0, app.winfo_rootx() + px(20))}+{max(0, app.winfo_rooty() + px(40))}")
         self.minsize(min(px(560), width), min(px(280), height))
+        box = ttk.LabelFrame(self, text="Folder for operating system images (optional, can be anywhere)")
+        box.pack(fill="x", padx=px(12), pady=(px(8), 0))
+        self.os_var = tk.StringVar(value=app.cfg.get("os_folder") or "")
+        ttk.Button(box, text="Clear", command=lambda: self.os_var.set("")).pack(side="right", padx=(2, 6), pady=6)
+        ttk.Button(box, text="Browse...", command=self.browse_os).pack(side="right", padx=2)
+        ttk.Entry(box, textvariable=self.os_var, state="readonly").pack(side="left", fill="x", expand=True, padx=6)
         intro = ttk.Label(self, text="Tick the systems each subfolder holds. The app then keeps the installers in it up "
                           "to date (and deletes old versions, unless you keep them), and puts new downloads for that "
                           "system there. Files already in another folder stay where they are. "
-                          "Subfolders with no tick are left alone.")
+                          "Subfolders with no tick are left alone." if names else
+                          "Your software folder has no other subfolders to choose. (Paid software is never offered.)")
         intro.pack(fill="x", padx=px(12), pady=(px(10), px(6)))
         intro.bind("<Configure>", lambda e: intro.configure(wraplength=max(px(200), e.width)))
         bar = Flow(self, px(8))
@@ -853,13 +858,14 @@ class SubfolderWindow(tk.Toplevel):
         mid = ttk.Frame(self)
         mid.pack(fill="both", expand=True, padx=px(12))
         short = {"macos-arm64": "Mac Apple", "windows-arm64": "Win ARM64",
-                 "windows-x64": "Win x64", "raspberry-pi": "Pi image"}
+                 "windows-x64": "Win x64", "raspberry-pi": "Pi image", "os-x64": "OS x64",
+                 "os-arm64": "OS ARM64"}
         self.tree = ttk.Treeview(mid, columns=("name", *core.PLATFORMS), show="headings", height=4, selectmode="browse")
         self.tree.heading("name", text="Subfolder")
-        self.tree.column("name", width=px(220), minwidth=px(120))
+        self.tree.column("name", width=px(200), minwidth=px(120))
         for p, label in core.PLATFORMS.items():
             self.tree.heading(p, text=short.get(p, label))
-            self.tree.column(p, width=px(100), minwidth=px(60), anchor="center", stretch=False)
+            self.tree.column(p, width=px(95), minwidth=px(60), anchor="center", stretch=False)
         sb = ttk.Scrollbar(mid, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=sb.set)
         sb.pack(side="right", fill="y")
@@ -882,17 +888,30 @@ class SubfolderWindow(tk.Toplevel):
             self.systems[self.names[int(row)]] ^= {list(core.PLATFORMS)[int(col[1:]) - 2]}
             self._show(int(row))
 
+    def browse_os(self):
+        start = self.os_var.get() or os.path.dirname(self.app.cfg["folder"])
+        d = filedialog.askdirectory(parent=self, title="Folder for operating system images", initialdir=start)
+        if d:
+            self.os_var.set(os.path.normpath(d))
+
     def save(self):
         app = self.app
+        app.cfg["os_folder"] = self.os_var.get()
         kept = {n: s for n, s in (app.cfg.get("subfolders") or {}).items() if n not in self.names}
         app.cfg["subfolders"] = {**kept, **{n: [p for p in core.PLATFORMS if p in self.systems[n]] for n in self.names}}
         self.destroy()
         # A folder for a system only makes sense if that system is ticked in the main window.
-        for p in sorted(set().union(*app.chosen().values()) if app.chosen() else ()):
-            if not app.plat_vars[p].get():
-                app.plat_vars[p].set(True)
-                app.log(f"Also ticked {core.PLATFORMS[p]}, because one of your subfolders is for it.")
+        wanted = {p for n in self.names if n in app.chosen() for p in self.systems[n]}
         app.rescan()
+        if app.cfg["os_folder"]:      # images are big, so tick only the kinds that are already there
+            wanted |= {p for lf in app.files if lf.target for p in lf.target.platforms if p in core.OS_PLATFORMS}
+        for p in core.PLATFORMS:
+            if p in wanted and not app.plat_vars[p].get():
+                app.plat_vars[p].set(True)
+                app.log(f"Also ticked {core.PLATFORMS[p]}, because one of your folders is for it.")
+        if app.cfg["os_folder"] and not any(app.plat_vars[p].get() for p in core.OS_PLATFORMS):
+            app.log("To download operating systems, tick 'OS images' above, then choose them under "
+                    "'All programs I can add'.")
 
 
 class OlderWindow(tk.Toplevel):

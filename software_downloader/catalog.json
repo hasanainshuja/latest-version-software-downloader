@@ -270,6 +270,80 @@
       ]
     },
     {
+      "id": "ubuntu",
+      "name": "Ubuntu Desktop (long-term support)",
+      "category": "Operating systems",
+      "license": "open-source",
+      "description": "Popular, beginner-friendly Linux operating system. This keeps the newest long-term support (LTS) release. Installs without internet. Large download (over 5 GB).",
+      "homepage": "https://ubuntu.com/download/desktop",
+      "install": "Write it to a USB stick with Raspberry Pi Imager, Rufus or balenaEtcher, then start the PC from it.",
+      "targets": [
+        {"platforms": ["os-x64"], "type": "html-index", "index": "https://releases.ubuntu.com/", "dir": "^\\d[02468]\\.04(\\.\\d+)*/$", "path": "", "asset": "^ubuntu-[\\d.]+-desktop-amd64\\.iso$", "sha256_file": "SHA256SUMS", "line": "^ubuntu-\\d+\\.\\d+"},
+        {"platforms": ["os-arm64"], "type": "html-index", "index": "https://cdimage.ubuntu.com/releases/", "dir": "^\\d[02468]\\.04(\\.\\d+)*/$", "path": "release/", "asset": "^ubuntu-[\\d.]+-desktop-arm64\\.iso$", "sha256_file": "SHA256SUMS", "line": "^ubuntu-\\d+\\.\\d+"}
+      ]
+    },
+    {
+      "id": "linuxmint",
+      "name": "Linux Mint (Cinnamon)",
+      "category": "Operating systems",
+      "license": "open-source",
+      "description": "Linux operating system that feels familiar to Windows users. Installs without internet. Large download (about 3 GB).",
+      "homepage": "https://linuxmint.com/download.php",
+      "install": "Write it to a USB stick with Raspberry Pi Imager, Rufus or balenaEtcher, then start the PC from it.",
+      "targets": [
+        {"platforms": ["os-x64"], "type": "html-index", "index": "https://mirrors.kernel.org/linuxmint/stable/", "dir": "^\\d+(\\.\\d+)*/$", "path": "", "asset": "^linuxmint-[\\d.]+-cinnamon-64bit\\.iso$", "version": "(?<=linuxmint-)\\d+(\\.\\d+)*", "sha256_file": "sha256sum.txt", "line": "^linuxmint-\\d+"}
+      ]
+    },
+    {
+      "id": "debian",
+      "name": "Debian (DVD, full installer)",
+      "category": "Operating systems",
+      "license": "open-source",
+      "description": "Stable, dependable Linux operating system. This is the DVD image, which includes a desktop and installs without internet. Large download (about 4 GB).",
+      "homepage": "https://www.debian.org/distrib/",
+      "install": "Write it to a USB stick with Raspberry Pi Imager, Rufus or balenaEtcher, then start the PC from it.",
+      "targets": [
+        {"platforms": ["os-x64"], "type": "html-index", "index": "https://cdimage.debian.org/debian-cd/current/amd64/iso-dvd/", "asset": "^debian-[\\d.]+-amd64-DVD-1\\.iso$", "sha256_file": "SHA256SUMS", "line": "^debian-\\d+"},
+        {"platforms": ["os-arm64"], "type": "html-index", "index": "https://cdimage.debian.org/debian-cd/current/arm64/iso-dvd/", "asset": "^debian-[\\d.]+-arm64-DVD-1\\.iso$", "sha256_file": "SHA256SUMS", "line": "^debian-\\d+"}
+      ]
+    },
+    {
+      "id": "fedora",
+      "name": "Fedora Workstation",
+      "category": "Operating systems",
+      "license": "open-source",
+      "description": "Linux operating system with the newest desktop technology, sponsored by Red Hat. Installs without internet. Large download (about 3 GB).",
+      "homepage": "https://fedoraproject.org/workstation/",
+      "install": "Write it to a USB stick with Raspberry Pi Imager, Rufus or balenaEtcher, then start the PC from it.",
+      "targets": [
+        {"platforms": ["os-x64"], "type": "fedora", "arch": "x86_64", "asset": "^Fedora-Workstation-Live-\\d+-[\\d.]+\\.x86_64\\.iso$", "version": "\\d+-\\d+(\\.\\d+)*", "line": "^Fedora-Workstation-Live-\\d+"},
+        {"platforms": ["os-arm64"], "type": "fedora", "arch": "aarch64", "asset": "^Fedora-Workstation-Live-\\d+-[\\d.]+\\.aarch64\\.iso$", "version": "\\d+-\\d+(\\.\\d+)*", "line": "^Fedora-Workstation-Live-\\d+"}
+      ]
+    },
+    {
+      "id": "cachyos",
+      "name": "CachyOS (desktop)",
+      "category": "Operating systems",
+      "license": "open-source",
+      "description": "Fast, Arch-based Linux operating system tuned for modern PCs and gaming. Its installer downloads some parts, so it needs internet while installing. Large download (about 3 GB).",
+      "homepage": "https://cachyos.org/download/",
+      "install": "Write it to a USB stick with Raspberry Pi Imager, Rufus or balenaEtcher, then start the PC from it.",
+      "targets": [
+        {"platforms": ["os-x64"], "type": "html-index", "index": "https://mirror.cachyos.org/ISO/desktop/", "dir": "^\\d{6}/$", "path": "", "asset": "^cachyos-desktop-linux-\\d{6}\\.iso$", "version": "\\d{6}", "sha256_suffix": ".sha256"}
+      ]
+    },
+    {
+      "id": "windowsiso",
+      "name": "Windows 10 / 11 (installation image)",
+      "category": "Operating systems",
+      "license": "freeware",
+      "description": "Microsoft's operating system. Microsoft only hands out temporary download links, so new versions have to be downloaded by hand from its website. Your files are listed here but never changed.",
+      "homepage": "https://www.microsoft.com/software-download/",
+      "install": "Write it to a USB stick with Rufus, then start the PC from it.",
+      "license_label": "No (needs a license)",
+      "match": ["^(Win|Windows|en-us_windows|en_windows)[ _.-]?1[01][^/]*\\.iso$"]
+    },
+    {
       "id": "raspios",
       "name": "Raspberry Pi OS (full, 64-bit)",
       "category": "Operating systems",

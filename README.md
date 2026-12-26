@@ -28,8 +28,10 @@ When you press **Update**, the app:
 7. **Warns about web-only installers** (Steam, Spotify, Office, Creative Cloud, Battle.net, EA app...). It skips them and lists them at the end, because a stub like `SteamSetup.exe` won't work without internet.
 8. Shows whether each program is **open source** ("Yes", "No (free)" or "No (paid)").
 9. **Never touches paid software.** SOLIDWORKS, AutoCAD, MATLAB, Acrobat Pro, Office and Creative Cloud are recognised and listed, but never downloaded, updated or deleted. You can mark any other program as paid in the custom catalog.
-10. **Leaves subfolders alone unless you choose them.** Press **Subfolders...** to say which ones hold installers, and for which systems (for example `Mac Software` or `Linux`). New downloads for that system then go there. All others, such as `LLM Models/` or `SOLIDWORKS 2025/` are never scanned, updated or deleted from. They appear in the software list for reference only, with their size and file count.
+10. **Leaves subfolders alone unless you choose them.** Press **More folders...** to say which ones hold installers, and for which systems (for example `Mac Software` or `Linux`). New downloads for that system then go there. All others, such as `LLM Models/` or `SOLIDWORKS 2025/` are never scanned, updated or deleted from. They appear in the software list for reference only, with their size and file count.
 11. **Stable by default, beta on request.** Select a program and press **Get beta version** to also keep its beta / experimental build (Firefox Beta, Thunderbird Beta, Chrome Beta, Brave Beta, VS Code Insiders, and the pre-releases of Git, KeePassXC, OBS, Audacity, PowerToys and ShareX). The stable installer always stays, and the beta is saved next to it. When no beta is newer than stable, nothing extra is downloaded and an outdated beta is removed. Press **Stop getting beta** and the beta copy is removed on the next Update.
+
+12. **Operating system images too.** It can keep the newest Ubuntu LTS, Linux Mint, Debian, Fedora, CachyOS and Raspberry Pi OS images, checked against the published SHA-256. Tick **OS images x64** or **OS images ARM64**, and use **More folders...** to keep them in a separate folder. An image is only replaced by a newer one of the same release (26.04 by 26.04.1, not 24.04 by 26.04). Windows images are listed but have to be downloaded by hand, because Microsoft only gives out temporary links.
 
 It shows a progress bar with speed and time left, and has **Pause / Resume** and **Cancel**. Partial downloads are kept, so they resume even after you close the app.
 
@@ -113,10 +115,13 @@ Press **Edit custom catalog**. That opens `catalog.custom.json` in your settings
 
 | Field | Meaning |
 | --- | --- |
-| `platforms` | Any of `windows-x64`, `windows-arm64`, `macos-arm64`, `linux-x64`, `linux-arm64`, `raspberry-pi` (system images) |
+| `platforms` | Any of `windows-x64`, `windows-arm64`, `macos-arm64`, `linux-x64`, `linux-arm64`, and for whole operating systems `os-x64`, `os-arm64`, `raspberry-pi` |
 | `type: github` | Latest non-prerelease release of `repo`; picks the asset matching `asset` and verifies its SHA-256 |
 | `type: direct` | A vendor URL that always redirects to the newest file; `file` matches the downloaded file name |
 | `type: html-index` | A vendor download directory page; picks the highest version matching `asset` |
+| `dir`, `path` | Optional, `html-index` only: when each release has its own folder, a regular expression for those folders, and the path inside |
+| `sha256_file` | Optional, `html-index` only: name of the checksum list next to the file, such as `SHA256SUMS` |
+| `line` | Optional: regular expression for the release. Old versions are only deleted automatically within the same release |
 | `asset` / `file` | Regular expression. Also used to find the **old** copies to delete, so make it specific |
 | `version` | Optional, `direct` only: regular expression that finds the version in the file name or URL |
 | `sha256_url` | Optional, `direct` only: address of the vendor's published SHA-256 for the latest file |
