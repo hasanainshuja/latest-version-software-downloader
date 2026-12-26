@@ -22,16 +22,17 @@ When you press **Update**, the app:
 1. Scans the folder and recognises the installers in it.
 2. Looks up the latest version from the **official source** for each program: the vendor's own "latest" link, or the project's official GitHub releases.
 3. Downloads the **full offline package**, for any mix of Windows / macOS / Linux on x64 and ARM64. Where there's a choice it uses the all-users installer (MSI or system installer).
-4. Checks each download's **SHA-256** when the source publishes one (every GitHub asset, and VideoLAN).
-5. **Deletes the old version** once the new one has downloaded and verified. Tick **Keep older versions** to keep it instead.
-6. Writes **`SOFTWARE_LIST.html`** and **`SOFTWARE_LIST.md`** into the folder. Both list every installer with a plain-English description of what it is, its version, platform, size and silent-install hint, and both work offline.
-7. **Warns about web-only installers** (Steam, Spotify, Office, Creative Cloud, Battle.net, EA app...). It skips them and lists them at the end, because a stub like `SteamSetup.exe` won't work without internet.
-8. Shows whether each program is **open source** ("Yes", "No (free)" or "No (paid)").
-9. **Never touches paid software.** SOLIDWORKS, AutoCAD, MATLAB, Acrobat Pro, Office and Creative Cloud are recognised and listed, but never downloaded, updated or deleted. You can mark any other program as paid in the custom catalog.
-10. **Leaves subfolders alone unless you choose them.** Press **More folders...** to say which ones hold installers, and for which systems (for example `Mac Software` or `Linux`). New downloads for that system then go there. All others, such as `LLM Models/` or `SOLIDWORKS 2025/` are never scanned, updated or deleted from. They appear in the software list for reference only, with their size and file count.
-11. **Stable by default, beta on request.** Select a program and press **Get beta version** to also keep its beta / experimental build (Firefox Beta, Thunderbird Beta, Chrome Beta, Brave Beta, VS Code Insiders, and the pre-releases of Git, KeePassXC, OBS, Audacity, PowerToys and ShareX). The stable installer always stays, and the beta is saved next to it. When no beta is newer than stable, nothing extra is downloaded and an outdated beta is removed. Press **Stop getting beta** and the beta copy is removed on the next Update.
+4. Puts the **program's name** in front of file names that don't say what they are: `imager_2.1.0.exe` is saved as `Raspberry Pi Imager - imager_2.1.0.exe`. Files you already have keep their names.
+5. Checks each download's **SHA-256** when the source publishes one (every GitHub asset, and VideoLAN).
+6. **Deletes the old version** once the new one has downloaded and verified. Tick **Keep older versions** to keep it instead.
+7. Writes **`SOFTWARE_LIST.html`** and **`SOFTWARE_LIST.md`** into the folder. Both list every installer with a plain-English description of what it is, its version, platform, size and silent-install hint, and both work offline.
+8. **Warns about web-only installers** (Steam, Spotify, Office, Creative Cloud, Battle.net, EA app...). It skips them and lists them at the end, because a stub like `SteamSetup.exe` won't work without internet.
+9. Shows whether each program is **open source** ("Yes", "No (free)" or "No (paid)").
+10. **Never touches paid software.** SOLIDWORKS, AutoCAD, MATLAB, Acrobat Pro, Office and Creative Cloud are recognised and listed, but never downloaded, updated or deleted. You can mark any other program as paid in the custom catalog.
+11. **Leaves subfolders alone unless you choose them.** Press **More folders...** to say which ones hold installers, and for which systems (for example `Mac Software` or `Linux`). New downloads for that system then go there. All others, such as `LLM Models/` or `SOLIDWORKS 2025/` are never scanned, updated or deleted from. They appear in the software list for reference only, with their size and file count.
+12. **Stable by default, beta on request.** Select a program and press **Get beta version** to also keep its beta / experimental build (Firefox Beta, Thunderbird Beta, Chrome Beta, Brave Beta, VS Code Insiders, and the pre-releases of Git, KeePassXC, OBS, Audacity, PowerToys and ShareX). The stable installer always stays, and the beta is saved next to it. When no beta is newer than stable, nothing extra is downloaded and an outdated beta is removed. Press **Stop getting beta** and the beta copy is removed on the next Update.
 
-12. **Operating system images too.** It can keep the newest Ubuntu LTS, Linux Mint, Debian, Fedora, CachyOS and Raspberry Pi OS images, checked against the published SHA-256. Tick **OS images x64** or **OS images ARM64**, and use **More folders...** to keep them in a separate folder. An image is only replaced by a newer one of the same release (26.04 by 26.04.1, not 24.04 by 26.04). Windows images are listed but have to be downloaded by hand, because Microsoft only gives out temporary links.
+13. **Operating system images too.** It can keep the newest Ubuntu LTS, Linux Mint, Debian, Fedora, CachyOS and Raspberry Pi OS images, checked against the published SHA-256. Tick **OS images x64** or **OS images ARM64**, and use **More folders...** to keep them in a separate folder. An image is only replaced by a newer one of the same release (26.04 by 26.04.1, not 24.04 by 26.04). Windows images are listed but have to be downloaded by hand, because Microsoft only gives out temporary links.
 
 It shows a progress bar with speed and time left, and has **Pause / Resume** and **Cancel**. Partial downloads are kept, so they resume even after you close the app.
 
@@ -129,6 +130,7 @@ Press **Edit custom catalog**. That opens `catalog.custom.json` in your settings
 | `beta` | Optional. Enables the beta button for this target. Its fields override the stable ones, e.g. `{"url": ".../beta"}`, or for GitHub `{"asset": "^App-[\\d.]+-beta\\d+\\.exe$"}`. Use `{}` when pre-releases have the same file names. Beta files must have names that can't be confused with stable ones |
 | `offline: false` | Marks a web-installer-only program; `match` lists file names to detect it |
 | `license` | `open-source`, `freeware` or `commercial`. **`commercial` is never downloaded, updated or deleted**; `match` also recognises folder names |
+| `names` | Optional: short names that already make a file name clear, such as `["Firefox"]` for Mozilla Firefox. Without a match, the program's name is put in front of the file name |
 | `license_label` | Optional custom text for the Open source column |
 
 Only add sources you trust: the vendor's own site or the project's official GitHub repository.

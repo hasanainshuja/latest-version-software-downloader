@@ -14,7 +14,7 @@
       ]
     },
     {
-      "id": "firefox", "name": "Mozilla Firefox", "category": "Web browsers", "license": "open-source",
+      "id": "firefox", "names": ["Firefox"], "name": "Mozilla Firefox", "category": "Web browsers", "license": "open-source",
       "description": "Open-source web browser from Mozilla. These are the full offline installers, not the small web stub.",
       "homepage": "https://www.mozilla.org/firefox/", "install": "Windows silent install: \"Firefox Setup x.exe\" /S",
       "targets": [
@@ -26,7 +26,7 @@
       ]
     },
     {
-      "id": "thunderbird", "name": "Mozilla Thunderbird", "category": "Email", "license": "open-source",
+      "id": "thunderbird", "names": ["Thunderbird"], "name": "Mozilla Thunderbird", "category": "Email", "license": "open-source",
       "description": "Free desktop email, calendar and contacts client from Mozilla.",
       "homepage": "https://www.thunderbird.net",
       "targets": [
@@ -59,7 +59,7 @@
       ]
     },
     {
-      "id": "vscode", "name": "Visual Studio Code", "category": "Development", "license": "freeware", "license_label": "No (free; built from open-source Code-OSS)",
+      "id": "vscode", "names": ["VSCode"], "name": "Visual Studio Code", "category": "Development", "license": "freeware", "license_label": "No (free; built from open-source Code-OSS)",
       "description": "Microsoft's free code editor. Windows uses the System installer (all users).",
       "homepage": "https://code.visualstudio.com", "install": "Windows silent install: VSCodeSetup-*.exe /VERYSILENT /MERGETASKS=!runcode",
       "targets": [
@@ -71,7 +71,7 @@
       ]
     },
     {
-      "id": "git", "name": "Git for Windows", "category": "Development", "license": "open-source",
+      "id": "git", "names": ["Git-"], "name": "Git for Windows", "category": "Development", "license": "open-source",
       "description": "Git version control for Windows, including Git Bash and Git GUI.",
       "homepage": "https://gitforwindows.org", "install": "Silent install: Git-*.exe /VERYSILENT /NORESTART",
       "targets": [
@@ -124,7 +124,7 @@
       ]
     },
     {
-      "id": "vlc", "name": "VLC media player", "category": "Media", "license": "open-source",
+      "id": "vlc", "names": ["VLC"], "name": "VLC media player", "category": "Media", "license": "open-source",
       "description": "Plays almost any video or audio file, DVD or stream without extra codecs. On Linux, install it from your distribution instead.",
       "homepage": "https://www.videolan.org/vlc/", "install": "Windows silent install: vlc-*-win64.exe /S",
       "targets": [
@@ -133,7 +133,7 @@
       ]
     },
     {
-      "id": "powertoys", "name": "Microsoft PowerToys", "category": "Utilities", "license": "open-source",
+      "id": "powertoys", "names": ["PowerToys"], "name": "Microsoft PowerToys", "category": "Utilities", "license": "open-source",
       "description": "Windows power-user tools: FancyZones window layouts, PowerRename, color picker, Run launcher and more. Machine-wide installer.",
       "homepage": "https://learn.microsoft.com/windows/powertoys/",
       "targets": [
@@ -270,7 +270,7 @@
       ]
     },
     {
-      "id": "ubuntu",
+      "id": "ubuntu", "names": ["Ubuntu"],
       "name": "Ubuntu Desktop (long-term support)",
       "category": "Operating systems",
       "license": "open-source",

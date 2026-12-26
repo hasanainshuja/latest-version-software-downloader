@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Optional
 
 APP_NAME = "Latest Version Software Downloader"
-APP_VERSION = "1.1"
+APP_VERSION = "1.2"
 USER_AGENT = f"LatestVersionSoftwareDownloader/{APP_VERSION}"
 OTHER_SYSTEM = "Skipped (other system)"
 STATE_FILE = ".offline-updater-state.json"
@@ -171,6 +171,24 @@ class Entry:
     targets: list = field(default_factory=list)
     beta_targets: list = field(default_factory=list)
     extra_match: list = field(default_factory=list)
+    names: list = field(default_factory=list)      # short names that also make a file name clear
+
+    @property
+    def label(self) -> str:
+        """The program's name as it is put in front of unclear file names."""
+        return re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", re.sub(r"\s*\(.*?\)", "", self.name)).strip(" .")
+
+    def saved_name(self, filename: str) -> str:
+        """imager_2.1.0.exe -> "Raspberry Pi Imager - imager_2.1.0.exe"; clear names stay as they are."""
+        def letters(text):
+            return re.sub(r"[\W_]", "", text.lower())
+        if not self.label or any(n and letters(n) in letters(filename) for n in (self.label, *self.names)):
+            return filename
+        return f"{self.label} - {filename}"
+
+    def original_name(self, filename: str) -> str:
+        start = f"{self.label} - "
+        return filename[len(start):] if self.label and filename.lower().startswith(start.lower()) else filename
 
     @property
     def has_beta(self) -> bool:
@@ -193,6 +211,7 @@ class Entry:
 
     def matches(self, filename: str) -> Optional[Target]:
         """Return the target a local file belongs to (or a dummy for extra matches)."""
+        filename = self.original_name(filename)
         for t in self.targets + self.beta_targets:
             if t.pattern.search(filename):
                 return t
@@ -226,7 +245,7 @@ def _entry_from_dict(d: dict) -> Entry:
         offline=d.get("offline", True), note=d.get("note", ""),
         install=d.get("install", ""), license=d.get("license", ""),
         license_label=d.get("license_label", ""), targets=targets, beta_targets=betas,
-        extra_match=[_compile(x) for x in d.get("match", [])],
+        extra_match=[_compile(x) for x in d.get("match", [])], names=list(d.get("names", [])),
     )
 
 
@@ -279,6 +298,7 @@ class LocalFile:
     entry: Optional[Entry] = None
     target: Optional[Target] = None
     set_aside: bool = False          # an "(older ...)" copy this app kept
+    plain: str = ""                  # the file name as its maker published it
     sub: str = ""                    # the chosen subfolder it is in, "" for the main folder
 
     @property
@@ -324,11 +344,11 @@ def scan(folder: str, entries: list) -> list:
     files = list_files(folder)
     for lf in files:
         plain = OLDER_RX.sub("", lf.name)
-        lf.set_aside = plain != lf.name
+        lf.set_aside, lf.plain = plain != lf.name, plain
         for e in entries:
             t = e.matches(plain)
             if t is not None:
-                lf.entry, lf.target = e, t
+                lf.entry, lf.target, lf.plain = e, t, e.original_name(plain)
                 break
     return files
 
@@ -921,17 +941,17 @@ def _find_older(folder: str, entries: list) -> list:
                     or other.target.platforms != lf.target.platforms
                     or (is_beta(other) and not is_beta(lf))):       # a beta never replaces a stable version
                 continue
-            if lf.set_aside and OLDER_RX.sub("", lf.name) == other.name:
+            if lf.set_aside and lf.plain == other.plain:
                 newer, certain = True, True
             else:
-                newer, certain = _is_newer(other.name, lf.name, version), True
+                newer, certain = _is_newer(other.plain, lf.name if lf.set_aside else lf.plain, version), True
                 if newer is None:       # no version in a name: older only if the app's own copy came later
                     newer = other.name in current and is_beta(other) == is_beta(lf) and lf.mtime < other.mtime
                     certain = False
             if newer and (best is None or (certain and not best.certain)
-                          or (certain == best.certain and (other.name in current, bool(_is_newer(other.name, best.newer.name, version)))
+                          or (certain == best.certain and (other.name in current, bool(_is_newer(other.plain, best.newer.plain, version)))
                               > (best.newer.name in current, False))):
-                best = OlderFile(lf, version(lf.name), other, certain)
+                best = OlderFile(lf, version(lf.name if lf.set_aside else lf.plain), other, certain)
         if best:
             out.append(best)
     return out
@@ -1129,7 +1149,7 @@ class Updater:
                     self.emit("log", f"  deleted outdated beta: {rec['filename']}")
             state.pop(key, None)
             return
-        dest = os.path.join(folder, res.filename)
+        original, res.filename = res.filename, e.saved_name(res.filename)
         if beta:   # only ever delete earlier betas, never a stable copy
             keep = self._names(state, e.id, False)
             old = [lf for lf in files if lf.entry is e and lf.name not in keep
@@ -1138,14 +1158,21 @@ class Updater:
             keep = self._names(state, e.id, True)
             old = [lf for lf in files if lf.entry is e and lf.target is t and lf.name not in keep]
 
-        current = os.path.exists(dest) and (
-            rec.get("fingerprint") == res.fingerprint
-            # versioned filename already on disk -> same version
-            or bool(res.version and res.version in res.filename
-                    and (not res.size or os.path.getsize(dest) == res.size))
-            # fixed filename (e.g. Chrome MSI) seen for the first time -> compare size
-            or bool(not rec and res.size and os.path.getsize(dest) == res.size)
-        )
+        def is_current(name):
+            path = os.path.join(folder, name)
+            return os.path.exists(path) and (
+                (rec.get("fingerprint") == res.fingerprint and rec.get("filename", name) == name)
+                # versioned filename already on disk -> same version
+                or bool(res.version and res.version in name
+                        and (not res.size or os.path.getsize(path) == res.size))
+                # fixed filename (e.g. Chrome MSI) seen for the first time -> compare size
+                or bool(not rec and res.size and os.path.getsize(path) == res.size)
+            )
+
+        current = is_current(res.filename)
+        if not current and original != res.filename and is_current(original):
+            res.filename, current = original, True         # already here under its original name: leave it
+        dest = os.path.join(folder, res.filename)
         if current:
             s.up_to_date.append(label)
             status(f"Up to date {res.version}".strip())
@@ -1161,6 +1188,10 @@ class Updater:
             status(f"Downloading {res.version}".strip())
             self.emit("log", f"  downloading {res.filename} from {urllib.parse.urlparse(res.url).netloc}")
             self.emit("file", res.filename)
+            for end in (".part", ".part.json"):      # carry on with a download begun under the original name
+                begun = os.path.join(folder, original) + end
+                if os.path.isfile(begun) and not os.path.exists(dest + end):
+                    os.replace(begun, dest + end)
             progress = lambda d, tot, spd: self.emit("progress", d, tot, spd)  # noqa: E731
             if not self.cfg.get("delete_old", True) and os.path.exists(dest):
                 made = time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(dest)))
@@ -1182,7 +1213,7 @@ class Updater:
                 def release(name):
                     m = re.search(line, name, re.I)
                     return m.group(0).lower() if m else None
-                old = [lf for lf in old if release(lf.name) == release(res.filename)]
+                old = [lf for lf in old if release(lf.plain) == release(original)]
             for lf in old:
                 if lf.name != res.filename and os.path.exists(lf.path):
                     os.remove(lf.path)
