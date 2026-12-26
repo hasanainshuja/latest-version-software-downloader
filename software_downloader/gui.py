@@ -237,10 +237,10 @@ class App(tk.Tk):
 
         opts = Flow(self, self.px(20))
         opts.pack(fill="x", **pad)
-        self.delete_var = tk.BooleanVar(value=self.cfg.get("delete_old", True))
-        self.delete_var.trace_add("write", lambda *_: self.save())
-        opts.add(ttk.Checkbutton(opts, text="Delete old versions after a successful download",
-                                 variable=self.delete_var))
+        self.keep_old_var = tk.BooleanVar(value=not self.cfg.get("delete_old", True))
+        self.keep_old_var.trace_add("write", lambda *_: self._keep_old_changed())
+        opts.add(ttk.Checkbutton(opts, text="Keep older versions (if off, Update deletes them)",
+                                 variable=self.keep_old_var))
         tok = opts.add(ttk.Frame(opts))
         ttk.Label(tok, text="GitHub token (optional):").pack(side="left", padx=(0, self.px(4)))
         self.token_var = tk.StringVar(value=self.cfg.get("github_token", ""))
@@ -296,6 +296,7 @@ class App(tk.Tk):
         self.cancel_btn = button("Cancel", self.cancel, state="disabled")
         self.beta_btn = button("Get beta version", self.toggle_beta, state="disabled", width=17)
         button("Rescan", self.rescan)
+        self.older_btn = button("Find older versions", self.find_older)
         button("Open software list", self.open_list)
         button("Edit custom catalog", self.edit_catalog)
 
@@ -346,7 +347,7 @@ class App(tk.Tk):
     def save(self):
         self.cfg["folder"] = self.folder_var.get().strip()
         self.cfg["platforms"] = [k for k, v in self.plat_vars.items() if v.get()]
-        self.cfg["delete_old"] = self.delete_var.get()
+        self.cfg["delete_old"] = not self.keep_old_var.get()
         self.cfg["github_token"] = self.token_var.get().strip()
         core.save_config(self.cfg)
 
@@ -354,6 +355,20 @@ class App(tk.Tk):
         if self.by_id[eid].paid:
             return False
         return (eid in self.cfg["tracked"] or eid in self.present) and eid not in self.cfg["untracked"]
+
+    def _keep_old_changed(self):
+        self.save()
+        self.log("Older versions will be kept. Use 'Find older versions' to see and delete them."
+                 if self.keep_old_var.get() else
+                 "Older versions will be deleted on the next Update, once the newest version is in the folder.")
+
+    def find_older(self):
+        self.refresh_scan()
+        found = core.find_older(self.cfg["folder"], self.entries)
+        if not found:
+            messagebox.showinfo("Older versions", "No older versions found in this folder.")
+            return
+        OlderWindow(self, found)
 
     def _systems_changed(self):
         self.save()
@@ -528,7 +543,7 @@ class App(tk.Tk):
         if e.id in betas:
             betas.discard(e.id)
             self.log(f"{e.name}: back to stable only. The beta copy is removed on the next Update"
-                     + ("." if self.cfg.get("delete_old", True) else " (if 'Delete old versions' is on)."))
+                     + ("." if self.cfg.get("delete_old", True) else " (unless 'Keep older versions' is on)."))
         else:
             if not messagebox.askyesno(
                     "Beta version",
@@ -674,6 +689,7 @@ class App(tk.Tk):
         st = "disabled" if running else "normal"
         self.update_btn.configure(state=st)
         self.check_btn.configure(state=st)
+        self.older_btn.configure(state=st)
         self.pause_btn.configure(state="normal" if running else "disabled", text="Pause")
         self.cancel_btn.configure(state="normal" if running else "disabled")
         self._update_beta_button()
@@ -782,6 +798,113 @@ class App(tk.Tk):
             self.controls.cancel()
         self.save()
         self.destroy()
+
+
+class OlderWindow(tk.Toplevel):
+    """Lists older versions in the folder; the user ticks the ones to delete."""
+
+    def __init__(self, app: App, found: list):
+        super().__init__(app)
+        self.app, self.found, self.ticked = app, found, set()
+        px = app.px
+        self.title("Older versions")
+        self.transient(app)
+        width = min(px(940), int(self.winfo_screenwidth() * 0.95))
+        height = min(px(480), int(self.winfo_screenheight() * 0.8))
+        self.geometry(f"{width}x{height}+{max(0, app.winfo_rootx() + px(20))}+{max(0, app.winfo_rooty() + px(40))}")
+        self.minsize(min(px(520), width), min(px(260), height))
+        intro = ttk.Label(self, text="A newer version of each of these files is in your folder. "
+                                     "Tick the ones you want to delete.")
+        intro.pack(fill="x", padx=px(12), pady=(px(10), px(4)))
+        bar = Flow(self, px(8))
+        bar.pack(side="bottom", fill="x", padx=px(12), pady=px(10))
+        self.all_btn = bar.add(ttk.Button(bar, text="Select all", command=self.toggle_all, width=12))
+        self.delete_btn = bar.add(ttk.Button(bar, command=self.delete, width=34))
+        bar.add(ttk.Button(bar, text="Close", command=self.destroy))
+        self.note = ttk.Label(self, text="* The file name has no version number, so its age is judged by the file date.")
+        if any(not o.certain for o in found):
+            self.note.pack(side="bottom", fill="x", padx=px(12))
+        mid = ttk.Frame(self)
+        mid.pack(fill="both", expand=True, padx=px(12))
+        cols = (("tick", "Delete", 64), ("name", "Software", 170), ("file", "Older file", 270),
+                ("version", "Version", 100), ("newer", "Newer file you have", 230), ("size", "Size", 80))
+        self.tree = ttk.Treeview(mid, columns=[c for c, _, _ in cols], show="headings", height=4, selectmode="browse")
+        for c, text, w in cols:
+            self.tree.heading(c, text=text)
+            self.tree.column(c, width=px(w), minwidth=px(50), stretch=c in ("name", "file", "newer"),
+                             anchor="center" if c == "tick" else "e" if c == "size" else "w")
+        sb = ttk.Scrollbar(mid, orient="vertical", command=self.tree.yview)
+        self.tree.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        self.tree.pack(side="left", fill="both", expand=True)
+        self.tree.bind("<Button-1>", self._click)
+        self.tree.bind("<space>", lambda _: self._toggle(self.tree.focus()))
+        self.bind("<Escape>", lambda _: self.destroy())
+        self.show()
+        self.wait_visibility()
+        self.grab_set()               # no update can start while files are being chosen
+        self.tree.focus_set()
+
+    def show(self):
+        self.tree.delete(*self.tree.get_children())
+        for i, o in enumerate(self.found):
+            self.tree.insert("", "end", iid=str(i), values=(
+                "", o.file.entry.name, o.file.name, (o.version or "unknown") + ("" if o.certain else " *"),
+                o.newer.name, fmt_bytes(o.file.size)))
+        self._refresh()
+
+    def _refresh(self):
+        for i in range(len(self.found)):
+            self.tree.set(str(i), "tick", "☑" if i in self.ticked else "☐")
+        size = sum(self.found[i].file.size for i in self.ticked)
+        n = len(self.ticked)
+        self.delete_btn.configure(text=f"Delete {n} file{'s' * (n != 1)} ({fmt_bytes(size)})" if n else "Delete ticked files",
+                                  state="normal" if n else "disabled")
+        self.all_btn.configure(text="Select none" if n == len(self.found) else "Select all")
+
+    def _toggle(self, iid: str):
+        if iid:
+            self.ticked ^= {int(iid)}
+            self._refresh()
+
+    def _click(self, event):
+        if self.tree.identify_region(event.x, event.y) == "cell":
+            self._toggle(self.tree.identify_row(event.y))
+
+    def toggle_all(self):
+        self.ticked = set() if len(self.ticked) == len(self.found) else set(range(len(self.found)))
+        self._refresh()
+
+    def delete(self):
+        chosen = [self.found[i] for i in sorted(self.ticked)]
+        if not chosen:
+            return
+        names = [f"• {o.file.name}" for o in chosen]
+        if len(names) > 15:
+            names = names[:15] + [f"...and {len(names) - 15} more"]
+        size = fmt_bytes(sum(o.file.size for o in chosen))
+        if not messagebox.askyesno("Delete older versions", "Permanently delete "
+                                   + ("this file" if len(chosen) == 1 else f"these {len(chosen)} files")
+                                   + f" ({size})? They don't go to the Recycle Bin or Trash.\n\n" + "\n".join(names),
+                                   icon="warning", default="no", parent=self):
+            return
+        folder = self.app.cfg["folder"]
+        deleted, failed = core.delete_older(folder, self.app.entries, chosen)
+        for name in deleted:
+            self.app.log(f"Deleted older version: {name}")
+        for name, why in failed:
+            self.app.log(f"Not deleted: {name} ({why})")
+        self.app.refresh_scan()
+        if deleted and os.path.exists(os.path.join(folder, core.LIST_BASENAME + ".html")):
+            write_inventory(folder, self.app.entries)
+        if failed:
+            messagebox.showwarning("Older versions", "Some files were not deleted:\n\n"
+                                   + "\n".join(f"• {n}: {why}" for n, why in failed), parent=self)
+        self.found, self.ticked = core.find_older(folder, self.app.entries), set()
+        if self.found:
+            self.show()
+        else:
+            self.destroy()
 
 
 def self_test(report: str) -> int:

@@ -8,7 +8,7 @@ Choose your folder and press **Update**. The app:
 
 - recognizes the installers you already have
 - downloads the newest full versions from official sources
-- removes the old versions to save space (optional)
+- removes the old versions to save space, or keeps them if you prefer
 - makes a readable list of what each program is for
 
 You choose which systems to download for: Windows, Mac, Linux or Raspberry Pi. It skips paid software, leaves your subfolders alone, and tells you when a program only offers a web installer.
@@ -23,7 +23,7 @@ When you press **Update**, the app:
 2. Looks up the latest version from the **official source** for each program: the vendor's own "latest" link, or the project's official GitHub releases.
 3. Downloads the **full offline package**, for any mix of Windows / macOS / Linux on x64 and ARM64. Where there's a choice it uses the all-users installer (MSI or system installer).
 4. Checks each download's **SHA-256** when the source publishes one (every GitHub asset, and VideoLAN).
-5. **Deletes the old version** once the new one has downloaded and verified (you can turn this off).
+5. **Deletes the old version** once the new one has downloaded and verified. Tick **Keep older versions** to keep it instead.
 6. Writes **`SOFTWARE_LIST.html`** and **`SOFTWARE_LIST.md`** into the folder. Both list every installer with a plain-English description of what it is, its version, platform, size and silent-install hint, and both work offline.
 7. **Warns about web-only installers** (Steam, Spotify, Office, Creative Cloud, Battle.net, EA app...). It skips them and lists them at the end, because a stub like `SteamSetup.exe` won't work without internet.
 8. Shows whether each program is **open source** ("Yes", "No (free)" or "No (paid)").
@@ -69,6 +69,9 @@ python run.py
 3. The table shows what is **in your folder**, including files the app doesn't recognise and subfolders (both are left alone). Switch to **All programs I can add** to tick more. Programs already in the folder are ticked automatically. Only the ticked platforms are checked and downloaded: files for other platforms stay in the folder as they are, shown greyed out as "Skipped (other system)". **Click a column heading** to organise the table by it: Keep, Status, Category, Open source and Beta put the programs in titled groups, Software and File in folder sort A-Z. Click again to reverse, and a third time for the standard order. The choice is remembered.
 4. Press **Update**, or **Check only** to see what's new without downloading anything.
 5. Press **Open software list** to see the generated list.
+6. If you keep older versions, press **Find older versions** to list every file that has a newer version next to it. Tick the ones you don't want and delete them. Nothing is ticked for you, and the app asks before deleting. Turning **Keep older versions** off again means the next **Update** deletes them.
+
+Some programs, such as Chrome, always use the same file name. When you keep older versions, the previous copy is renamed, for example `googlechrome (older 2026-12-26).dmg`.
 
 Clicking a row shows what the program does and which platforms it's available for.
 

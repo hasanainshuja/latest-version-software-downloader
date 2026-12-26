@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Optional
 
 APP_NAME = "Latest Version Software Downloader"
-APP_VERSION = "1.0"
+APP_VERSION = "1.1"
 USER_AGENT = f"LatestVersionSoftwareDownloader/{APP_VERSION}"
 OTHER_SYSTEM = "Skipped (other system)"
 STATE_FILE = ".offline-updater-state.json"
@@ -274,6 +274,7 @@ class LocalFile:
     mtime: float
     entry: Optional[Entry] = None
     target: Optional[Target] = None
+    set_aside: bool = False          # an "(older ...)" copy this app kept
 
 
 def list_files(folder: str) -> list:
@@ -292,11 +293,27 @@ def list_files(folder: str) -> list:
     return out
 
 
+# Some programs always use the same file name. When older versions are kept, the previous copy is
+# renamed, e.g. "googlechrome (older 2026-12-26).dmg", instead of being overwritten.
+OLDER_RX = re.compile(r" \(older ([^()]*)\)(?=\.[^ ()]*$|$)")
+
+
+def older_name(folder: str, name: str, version: str) -> str:
+    stem, ext = split_ext(name)
+    label = re.sub(r"[^\w.+-]", "_", version)
+    new, n = f"{stem} (older {label}){ext}", 2
+    while os.path.exists(os.path.join(folder, new)):
+        new, n = f"{stem} (older {label} {n}){ext}", n + 1
+    return new
+
+
 def scan(folder: str, entries: list) -> list:
     files = list_files(folder)
     for lf in files:
+        plain = OLDER_RX.sub("", lf.name)
+        lf.set_aside = plain != lf.name
         for e in entries:
-            t = e.matches(lf.name)
+            t = e.matches(plain)
             if t is not None:
                 lf.entry, lf.target = e, t
                 break
@@ -611,8 +628,9 @@ class Controls:
 ProgressFn = Callable[[int, int, float], None]
 
 
-def download(res: Resolved, dest: str, controls: Controls, progress: ProgressFn) -> None:
-    """Download to dest via dest.part, resuming a matching partial file if present."""
+def download(res: Resolved, dest: str, controls: Controls, progress: ProgressFn, keep_as: str = "") -> None:
+    """Download to dest via dest.part, resuming a matching partial file if present.
+    keep_as: once the new file is verified, rename an existing dest to this instead of overwriting it."""
     part = dest + ".part"
     meta = part + ".json"
     done = 0
@@ -686,11 +704,113 @@ def download(res: Resolved, dest: str, controls: Controls, progress: ProgressFn)
         if h.hexdigest().lower() != res.sha256.lower():
             os.remove(part)
             raise UpdateError("SHA-256 checksum mismatch: file deleted (corrupt or tampered)")
+    if keep_as and os.path.exists(dest):
+        os.replace(dest, keep_as)
     os.replace(part, dest)
     try:
         os.remove(meta)
     except OSError:
         pass
+
+
+# --------------------------------------------------------------------------- #
+# Finding older versions
+# --------------------------------------------------------------------------- #
+DATE_RX = re.compile(r"(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)")
+PRERELEASE_RX = re.compile(r"(?<![a-z])(alpha|beta|rc|pre|preview|dev|insiders?|nightly)(?![a-z])|\d(a|b|rc)\d", re.I)
+
+
+@dataclass
+class OlderFile:
+    file: LocalFile
+    version: str            # "" when the file name doesn't say
+    newer: LocalFile        # the file that replaces it
+    certain: bool           # False: judged by the file date, because a version is missing
+
+
+def file_version(name: str) -> str:
+    aside = OLDER_RX.search(name)
+    if aside:
+        return aside.group(1)
+    date = DATE_RX.search(name)
+    return date.group(0) if date else guess_version(name)
+
+
+def _is_newer(a: str, b: str) -> Optional[bool]:
+    """Is file name a a newer version than file name b? None when the names don't tell."""
+    def digits(text):
+        return [int(x) for x in re.findall(r"\d+", text)]
+
+    def key(version):
+        main = re.match(r"[\d._-]*\d", version).group(0)
+        nums = digits(main)
+        while nums and nums[-1] == 0:
+            nums.pop()
+        rest = version[len(main):]
+        return nums, not rest, digits(rest)          # 2.0-rc1 < 2.0
+
+    if re.sub(r"\d+", "#", a.lower()) == re.sub(r"\d+", "#", b.lower()):
+        return digits(a) > digits(b)                 # same name apart from the numbers
+    va, vb = file_version(a), file_version(b)
+    if not (va[:1].isdigit() and vb[:1].isdigit()):
+        return None
+    return key(va) > key(vb)
+
+
+def find_older(folder: str, entries: list) -> list:
+    """Files in the folder that have a newer version of the same program, for the same system, next to
+    them. Never lists paid software, unknown files, subfolders, or the copy the app keeps up to date."""
+    state = load_state(folder)
+    current = {rec.get("filename") for rec in state.values()}
+    betas = {rec.get("filename") for k, rec in state.items() if k.endswith(":beta")}
+    files = [lf for lf in scan(folder, entries)
+             if lf.entry and not lf.entry.paid and lf.target.platforms]
+
+    def is_beta(lf):
+        return lf.target.channel == "beta" or lf.name in betas or bool(PRERELEASE_RX.search(lf.name))
+
+    out = []
+    for lf in files:
+        if lf.name in current:
+            continue
+        best = None
+        for other in files:
+            if (other is lf or other.set_aside or other.entry is not lf.entry
+                    or other.target.platforms != lf.target.platforms
+                    or (is_beta(other) and not is_beta(lf))):       # a beta never replaces a stable version
+                continue
+            if lf.set_aside and OLDER_RX.sub("", lf.name) == other.name:
+                newer, certain = True, True
+            else:
+                newer, certain = _is_newer(other.name, lf.name), True
+                if newer is None:       # no version in a name: older only if the app's own copy came later
+                    newer = other.name in current and is_beta(other) == is_beta(lf) and lf.mtime < other.mtime
+                    certain = False
+            if newer and (best is None or (certain and not best.certain)
+                          or (certain == best.certain and (other.name in current, bool(_is_newer(other.name, best.newer.name)))
+                              > (best.newer.name in current, False))):
+                best = OlderFile(lf, file_version(lf.name), other, certain)
+        if best:
+            out.append(best)
+    return sorted(out, key=lambda o: (o.file.entry.name.lower(), o.file.name.lower()))
+
+
+def delete_older(folder: str, entries: list, chosen: list) -> tuple[list, list]:
+    """Delete the chosen OlderFile items. Looks again first, so that a file which changed or is no
+    longer an older version is left alone. Returns (deleted names, [(name, reason)] not deleted)."""
+    still = {o.file.name: o.file for o in find_older(folder, entries)}
+    deleted, failed = [], []
+    for o in chosen:
+        now = still.get(o.file.name)
+        if now is None or (now.size, now.mtime) != (o.file.size, o.file.mtime):
+            failed.append((o.file.name, "the file changed since it was listed"))
+            continue
+        try:
+            os.remove(now.path)
+            deleted.append(now.name)
+        except OSError as ex:
+            failed.append((o.file.name, ex.strerror or str(ex)))
+    return deleted, failed
 
 
 # --------------------------------------------------------------------------- #
@@ -865,8 +985,14 @@ class Updater:
             status(f"Downloading {res.version}".strip())
             self.emit("log", f"  downloading {res.filename} from {urllib.parse.urlparse(res.url).netloc}")
             self.emit("file", res.filename)
-            download(res, dest, self.controls,
-                     lambda d, tot, spd: self.emit("progress", d, tot, spd))
+            progress = lambda d, tot, spd: self.emit("progress", d, tot, spd)  # noqa: E731
+            if not self.cfg.get("delete_old", True) and os.path.exists(dest):
+                made = time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(dest)))
+                aside = older_name(self.folder, res.filename, rec.get("version") or made)
+                download(res, dest, self.controls, progress, os.path.join(self.folder, aside))
+                self.emit("log", f"  kept the previous copy as {aside}")
+            else:
+                download(res, dest, self.controls, progress)
             s.downloaded.append((label, res.filename))
             self.emit("log", "  done" + (" (SHA-256 verified)" if res.sha256 else ""))
             status(f"Updated to {res.version}".strip())
