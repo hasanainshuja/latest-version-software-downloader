@@ -34,13 +34,14 @@ jobs:
       - name: Build
         shell: bash
         run: |
+          V=$(sed -n 's/^APP_VERSION = "\(.*\)"/\1/p' software_downloader/core.py)
           python -m pip install pyinstaller
-          python -m PyInstaller --noconfirm --onefile --windowed --name "$APP-${{ matrix.name }}" \
+          python -m PyInstaller --noconfirm --onefile --windowed --name "$APP-$V-${{ matrix.name }}" \
             --add-data "software_downloader/catalog.json;software_downloader" run.py
       - name: Run the finished app
         shell: pwsh
         run: |
-          $p = Start-Process "dist/$env:APP-${{ matrix.name }}.exe" "--self-test report.txt" -PassThru
+          $p = Start-Process (Get-Item "dist/$env:APP-*-${{ matrix.name }}.exe").FullName "--self-test report.txt" -PassThru
           if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "The app did not finish its self-test" }
           Get-Content report.txt
           if ($p.ExitCode -ne 0) { throw "Self-test failed" }
@@ -68,10 +69,11 @@ jobs:
           python -m pip install pyinstaller
           python -m PyInstaller --noconfirm --onedir --windowed --name "$APP" \
             --add-data "software_downloader/catalog.json:software_downloader" run.py
-          cd dist && ditto -c -k --keepParent "$APP.app" "$APP-${{ matrix.name }}.zip"
+          V=$(sed -n 's/^APP_VERSION = "\(.*\)"/\1/p' software_downloader/core.py)
+          cd dist && ditto -c -k --keepParent "$APP.app" "$APP-$V-${{ matrix.name }}.zip"
       - name: Run the finished app
         run: |
-          mkdir try && ditto -x -k "dist/$APP-${{ matrix.name }}.zip" try
+          mkdir try && ditto -x -k dist/"$APP"-*-${{ matrix.name }}.zip try
           file "try/$APP.app/Contents/MacOS/$APP"
           vtool -show-build "try/$APP.app/Contents/MacOS/$APP" | grep -iE "minos|version" || true
           codesign --verify --deep "try/$APP.app" && echo "signature intact (ad-hoc)"
@@ -117,10 +119,11 @@ jobs:
       - uses: actions/checkout@v7
       - name: Build
         run: |
+          V=$(sed -n 's/^APP_VERSION = "\(.*\)"/\1/p' software_downloader/core.py)
           python3 -m pip install pyinstaller
-          python3 -m PyInstaller --noconfirm --onefile --windowed --name "$APP-${{ matrix.name }}" \
+          python3 -m PyInstaller --noconfirm --onefile --windowed --name "$APP-$V-${{ matrix.name }}" \
             --add-data "software_downloader/catalog.json:software_downloader" run.py
-          cd dist && tar czf "$APP-${{ matrix.name }}.tar.gz" "$APP-${{ matrix.name }}"
+          cd dist && tar czf "$APP-$V-${{ matrix.name }}.tar.gz" "$APP-$V-${{ matrix.name }}"
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.name }}
@@ -154,7 +157,7 @@ jobs:
           name: ${{ matrix.name }}
       - name: Run the finished app on ${{ matrix.image }}
         run: |
-          tar xzf "$APP-${{ matrix.name }}.tar.gz"
+          tar xzf "$APP"-*-${{ matrix.name }}.tar.gz && rm "$APP"-*.tar.gz
           cat > check.sh <<'SH'
           set -e
           . /etc/os-release; echo "== $PRETTY_NAME"
@@ -172,7 +175,7 @@ jobs:
           DISPLAY=:99 timeout 120 "./$1" --self-test report.txt || { cat report.txt; exit 1; }
           cat report.txt
           SH
-          docker run --rm -v "$PWD:/w" -w /w "${{ matrix.image }}" bash check.sh "$APP-${{ matrix.name }}"
+          docker run --rm -v "$PWD:/w" -w /w "${{ matrix.image }}" bash check.sh "$(ls "$APP"-*-${{ matrix.name }})"
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')

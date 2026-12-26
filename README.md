@@ -22,7 +22,7 @@ When you press **Update**, the app:
 1. Scans the folder and recognises the installers in it.
 2. Looks up the latest version from the **official source** for each program: the vendor's own "latest" link, or the project's official GitHub releases.
 3. Downloads the **full offline package**, for any mix of Windows / macOS / Linux on x64 and ARM64. Where there's a choice it uses the all-users installer (MSI or system installer).
-4. Puts the **program's name** in front of file names that don't say what they are: `imager_2.1.0.exe` is saved as `Raspberry Pi Imager - imager_2.1.0.exe`. Files you already have keep their names.
+4. Puts the **program's name** in front of file names that don't say what they are: `imager_2.1.0.exe` is saved as `Raspberry Pi Imager - imager_2.1.0.exe`. A missing **version number** is added too: `googlechrome.dmg` becomes `googlechrome-159.0.8154.113.dmg`. Files you already have keep their names.
 5. Checks each download's **SHA-256** when the source publishes one (every GitHub asset, and VideoLAN).
 6. **Deletes the old version** once the new one has downloaded and verified. Tick **Keep older versions** to keep it instead.
 7. Writes **`SOFTWARE_LIST.html`** and **`SOFTWARE_LIST.md`** into the folder. Both list every installer with a plain-English description of what it is, its version, platform, size and silent-install hint, and both work offline.
@@ -42,11 +42,11 @@ Get the build for your system from the [Releases](../../releases) page:
 
 | System | File |
 | --- | --- |
-| Windows, most PCs (Intel / AMD) | `LatestVersionSoftwareDownloader-windows-x64.exe` |
-| Windows on ARM (Snapdragon) | `LatestVersionSoftwareDownloader-windows-arm64.exe` |
-| Mac with Apple Silicon (M1 or newer) | `LatestVersionSoftwareDownloader-macos-arm64.zip` |
-| Linux, most PCs (Intel / AMD) | `LatestVersionSoftwareDownloader-linux-x64.tar.gz` |
-| Linux on ARM (such as a 64-bit Raspberry Pi) | `LatestVersionSoftwareDownloader-linux-arm64.tar.gz` |
+| Windows, most PCs (Intel / AMD) | `LatestVersionSoftwareDownloader-1.0-windows-x64.exe` |
+| Windows on ARM (Snapdragon) | `LatestVersionSoftwareDownloader-1.0-windows-arm64.exe` |
+| Mac with Apple Silicon (M1 or newer) | `LatestVersionSoftwareDownloader-1.0-macos-arm64.zip` |
+| Linux, most PCs (Intel / AMD) | `LatestVersionSoftwareDownloader-1.0-linux-x64.tar.gz` |
+| Linux on ARM (such as a 64-bit Raspberry Pi) | `LatestVersionSoftwareDownloader-1.0-linux-arm64.tar.gz` |
 
 Intel Macs are not supported: the app doesn't run on them or download installers made only for them.
 
@@ -125,6 +125,7 @@ Press **Edit custom catalog**. That opens `catalog.custom.json` in your settings
 | `line` | Optional: regular expression for the release. Old versions are only deleted automatically within the same release |
 | `asset` / `file` | Regular expression. Also used to find the **old** copies to delete, so make it specific |
 | `version` | Optional, `direct` only: regular expression that finds the version in the file name or URL |
+| `version_url` | Optional, `direct` only: the vendor's list of versions, for files whose name has no version number |
 | `sha256_url` | Optional, `direct` only: address of the vendor's published SHA-256 for the latest file |
 | `rename` | Optional; avoids name clashes, e.g. `"{stem} ARM64{ext}"` |
 | `beta` | Optional. Enables the beta button for this target. Its fields override the stable ones, e.g. `{"url": ".../beta"}`, or for GitHub `{"asset": "^App-[\\d.]+-beta\\d+\\.exe$"}`. Use `{}` when pre-releases have the same file names. Beta files must have names that can't be confused with stable ones |

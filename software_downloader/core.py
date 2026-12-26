@@ -179,8 +179,11 @@ class Entry:
         """The program's name as it is put in front of unclear file names."""
         return re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", re.sub(r"\s*\(.*?\)", "", self.name)).strip(" .")
 
-    def saved_name(self, filename: str) -> str:
-        """imager_2.1.0.exe -> "Raspberry Pi Imager - imager_2.1.0.exe"; clear names stay as they are."""
+    def saved_name(self, filename: str, version: str = "") -> str:
+        """imager_2.1.0.exe -> "Raspberry Pi Imager - imager_2.1.0.exe", googlechrome.dmg ->
+        "googlechrome-159.0.8154.113.dmg"; names that are clear already stay as they are."""
+        filename = with_version(filename, version)
+
         def letters(text):
             return re.sub(r"[\W_]", "", text.lower())
         if not self.label or any(n and letters(n) in letters(filename) for n in (self.label, *self.names)):
@@ -213,9 +216,10 @@ class Entry:
     def matches(self, filename: str) -> Optional[Target]:
         """Return the target a local file belongs to (or a dummy for extra matches)."""
         filename = self.original_name(filename)
-        for t in self.targets + self.beta_targets:
-            if t.pattern.search(filename):
-                return t
+        for name in dict.fromkeys((filename, without_version(filename))):
+            for t in self.targets + self.beta_targets:
+                if t.pattern.search(name):
+                    return t
         for rx in self.extra_match:
             if rx.search(filename):
                 return Target([], {}, rx)
@@ -606,6 +610,24 @@ def guess_version(text: str) -> str:
     return m.group(1) if m else ""
 
 
+def with_version(filename: str, version: str) -> str:
+    """Put the version in front of the extension, unless the name shows a version already."""
+    def digits(text):
+        return re.sub(r"\D", "", text)
+    version = re.sub(r"[^\w.\-]", "", version)
+    plain = re.sub(r"x86[_-]64", "", filename, flags=re.I)
+    if not digits(version) or guess_version(plain) or digits(version) in digits(plain):
+        return filename
+    stem, ext = split_ext(filename)
+    return f"{stem}-{version}{ext}"
+
+
+def without_version(filename: str) -> str:
+    """googlechrome-159.0.8154.113.dmg -> googlechrome.dmg"""
+    stem, ext = split_ext(filename)
+    return re.sub(r"-\d+(?:\.\d+)+(?:-(?:alpha|beta|rc|insider)[.\d]*)?$", "", stem, flags=re.I) + ext
+
+
 def split_ext(name: str) -> tuple[str, str]:
     for ext in (".tar.xz", ".tar.gz", ".tar.bz2", ".tar.zst", ".7z.exe"):
         if name.lower().endswith(ext):
@@ -750,6 +772,14 @@ class Resolver:
         if target.spec.get("version"):          # explicit regex, tried on the name, then the URL
             m = re.search(target.spec["version"], filename) or re.search(target.spec["version"], final)
             version = m.group(0) if m else ""
+        if not version and target.spec.get("version_url"):      # the vendor's own list of versions
+            try:
+                with _open(target.spec["version_url"]) as r:
+                    m = re.search(r'"(?:productVersion|version)":\s*"(\d+(?:\.\d+)+[\w.\-]*)"',
+                                  r.read(65536).decode("utf-8", "replace"))
+                version = m.group(1) if m else ""
+            except OSError:
+                pass                    # only used for the file name, so not worth failing for
         sha = ""
         if target.spec.get("sha256_url"):
             with _open(target.spec["sha256_url"]) as r:
@@ -1247,7 +1277,7 @@ class Updater:
                     self.emit("log", f"  deleted outdated beta: {rec['filename']}")
             state.pop(key, None)
             return
-        original, res.filename = res.filename, e.saved_name(res.filename)
+        original, res.filename = res.filename, e.saved_name(res.filename, res.version)
         if beta:   # only ever delete earlier betas, never a stable copy
             keep = self._names(state, e.id, False)
             old = [lf for lf in files if lf.entry is e and lf.name not in keep
@@ -1268,8 +1298,11 @@ class Updater:
             )
 
         current = is_current(res.filename)
-        if not current and original != res.filename and is_current(original):
-            res.filename, current = original, True         # already here under its original name: leave it
+        if not current:         # already here under its original name (or the version is unknown today): leave it
+            names = [e.saved_name(original), original] + ([rec["filename"]] if rec.get("filename") and not res.version else [])
+            here = next((n for n in names if n != res.filename and is_current(n)), None)
+            if here:
+                res.filename, current = here, True
         dest = os.path.join(folder, res.filename)
         if current:
             s.up_to_date.append(label)
