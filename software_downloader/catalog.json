@@ -8,7 +8,7 @@
       "targets": [
         {"platforms": ["windows-x64"], "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-x64\\.exe$"},
         {"platforms": ["windows-arm64"], "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-arm64\\.exe$"},
-        {"platforms": ["macos-x64", "macos-arm64"], "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-mac\\.tar\\.xz$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-mac\\.tar\\.xz$"},
         {"platforms": ["linux-x64"], "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-linux-x64\\.tar\\.xz$"},
         {"platforms": ["linux-arm64"], "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-linux-arm64\\.tar\\.xz$"}
       ]
@@ -20,7 +20,7 @@
       "targets": [
         {"platforms": ["windows-x64"], "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=en-US", "file": "^Firefox Setup [\\d.]+\\.exe$", "beta": {"url": "https://download.mozilla.org/?product=firefox-beta-latest-ssl&os=win64&lang=en-US", "rename": "{stem} (beta){ext}", "file": "^Firefox Setup [\\d.]+(b\\d+)? \\(beta\\)\\.exe$"}},
         {"platforms": ["windows-arm64"], "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=win64-aarch64&lang=en-US", "rename": "{stem} ARM64{ext}", "file": "^Firefox Setup [\\d.]+ ARM64\\.exe$", "beta": {"url": "https://download.mozilla.org/?product=firefox-beta-latest-ssl&os=win64-aarch64&lang=en-US", "rename": "{stem} ARM64 (beta){ext}", "file": "^Firefox Setup [\\d.]+(b\\d+)? ARM64 \\(beta\\)\\.exe$"}},
-        {"platforms": ["macos-x64", "macos-arm64"], "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=osx&lang=en-US", "file": "^Firefox [\\d.]+\\.dmg$", "beta": {"url": "https://download.mozilla.org/?product=firefox-beta-latest-ssl&os=osx&lang=en-US", "rename": "{stem} (beta){ext}", "file": "^Firefox [\\d.]+(b\\d+)? \\(beta\\)\\.dmg$"}},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=osx&lang=en-US", "file": "^Firefox [\\d.]+\\.dmg$", "beta": {"url": "https://download.mozilla.org/?product=firefox-beta-latest-ssl&os=osx&lang=en-US", "rename": "{stem} (beta){ext}", "file": "^Firefox [\\d.]+(b\\d+)? \\(beta\\)\\.dmg$"}},
         {"platforms": ["linux-x64"], "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64&lang=en-US", "file": "^firefox-[\\d.]+\\.tar\\.(xz|bz2)$", "beta": {"url": "https://download.mozilla.org/?product=firefox-beta-latest-ssl&os=linux64&lang=en-US", "rename": "{stem}-beta{ext}", "file": "^firefox-[\\d.]+(b\\d+)?-beta\\.tar\\.(xz|bz2)$"}},
         {"platforms": ["linux-arm64"], "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64-aarch64&lang=en-US", "rename": "{stem}-arm64{ext}", "file": "^firefox-[\\d.]+-arm64\\.tar\\.(xz|bz2)$", "beta": {"url": "https://download.mozilla.org/?product=firefox-beta-latest-ssl&os=linux64-aarch64&lang=en-US", "rename": "{stem}-arm64-beta{ext}", "file": "^firefox-[\\d.]+(b\\d+)?-arm64-beta\\.tar\\.(xz|bz2)$"}}
       ]
@@ -31,7 +31,7 @@
       "homepage": "https://www.thunderbird.net",
       "targets": [
         {"platforms": ["windows-x64"], "type": "direct", "url": "https://download.mozilla.org/?product=thunderbird-latest-SSL&os=win64&lang=en-US", "file": "^Thunderbird Setup [\\d.]+\\.exe$", "beta": {"url": "https://download.mozilla.org/?product=thunderbird-beta-latest-SSL&os=win64&lang=en-US", "rename": "{stem} (beta){ext}", "file": "^Thunderbird Setup [\\d.]+(b\\d+)? \\(beta\\)\\.exe$"}},
-        {"platforms": ["macos-x64", "macos-arm64"], "type": "direct", "url": "https://download.mozilla.org/?product=thunderbird-latest-SSL&os=osx&lang=en-US", "file": "^Thunderbird [\\d.]+\\.dmg$", "beta": {"url": "https://download.mozilla.org/?product=thunderbird-beta-latest-SSL&os=osx&lang=en-US", "rename": "{stem} (beta){ext}", "file": "^Thunderbird [\\d.]+(b\\d+)? \\(beta\\)\\.dmg$"}},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://download.mozilla.org/?product=thunderbird-latest-SSL&os=osx&lang=en-US", "file": "^Thunderbird [\\d.]+\\.dmg$", "beta": {"url": "https://download.mozilla.org/?product=thunderbird-beta-latest-SSL&os=osx&lang=en-US", "rename": "{stem} (beta){ext}", "file": "^Thunderbird [\\d.]+(b\\d+)? \\(beta\\)\\.dmg$"}},
         {"platforms": ["linux-x64"], "type": "direct", "url": "https://download.mozilla.org/?product=thunderbird-latest-SSL&os=linux64&lang=en-US", "file": "^thunderbird-[\\d.]+\\.tar\\.(xz|bz2)$", "beta": {"url": "https://download.mozilla.org/?product=thunderbird-beta-latest-SSL&os=linux64&lang=en-US", "rename": "{stem}-beta{ext}", "file": "^thunderbird-[\\d.]+(b\\d+)?-beta\\.tar\\.(xz|bz2)$"}}
       ]
     },
@@ -42,7 +42,7 @@
       "targets": [
         {"platforms": ["windows-x64"], "type": "direct", "url": "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi", "file": "^googlechromestandaloneenterprise64\\.msi$", "beta": {"url": "https://dl.google.com/dl/chrome/install/beta/googlechromebetastandaloneenterprise64.msi", "file": "^googlechromebetastandaloneenterprise64\\.msi$"}},
         {"platforms": ["windows-arm64"], "type": "direct", "url": "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise_arm64.msi", "file": "^googlechromestandaloneenterprise_arm64\\.msi$"},
-        {"platforms": ["macos-x64", "macos-arm64"], "type": "direct", "url": "https://dl.google.com/chrome/mac/universal/stable/GGRO/googlechrome.dmg", "file": "^googlechrome\\.dmg$", "beta": {"url": "https://dl.google.com/chrome/mac/universal/beta/googlechromebeta.dmg", "file": "^googlechromebeta\\.dmg$"}},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://dl.google.com/chrome/mac/universal/stable/GGRO/googlechrome.dmg", "file": "^googlechrome\\.dmg$", "beta": {"url": "https://dl.google.com/chrome/mac/universal/beta/googlechromebeta.dmg", "file": "^googlechromebeta\\.dmg$"}},
         {"platforms": ["linux-x64"], "type": "direct", "url": "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb", "file": "^google-chrome-stable_current_amd64\\.deb$", "beta": {"url": "https://dl.google.com/linux/direct/google-chrome-beta_current_amd64.deb", "file": "^google-chrome-beta_current_amd64\\.deb$"}}
       ]
     },
@@ -53,7 +53,7 @@
       "targets": [
         {"platforms": ["windows-x64"], "type": "github", "repo": "brave/brave-browser", "asset": "^BraveBrowserStandaloneSetup\\.exe$", "beta": {"asset": "^BraveBrowserStandaloneBetaSetup\\.exe$"}},
         {"platforms": ["windows-arm64"], "type": "github", "repo": "brave/brave-browser", "asset": "^BraveBrowserStandaloneSetupArm64\\.exe$", "beta": {"asset": "^BraveBrowserStandaloneBetaSetupArm64\\.exe$"}},
-        {"platforms": ["macos-x64", "macos-arm64"], "type": "github", "repo": "brave/brave-browser", "asset": "^Brave-Browser-universal\\.dmg$", "beta": {"asset": "^Brave-Browser-Beta-universal\\.dmg$"}},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "brave/brave-browser", "asset": "^Brave-Browser-universal\\.dmg$", "beta": {"asset": "^Brave-Browser-Beta-universal\\.dmg$"}},
         {"platforms": ["linux-x64"], "type": "github", "repo": "brave/brave-browser", "asset": "^brave-browser_[\\d.]+_amd64\\.deb$", "beta": {"asset": "^brave-browser-beta_[\\d.]+_amd64\\.deb$"}},
         {"platforms": ["linux-arm64"], "type": "github", "repo": "brave/brave-browser", "asset": "^brave-browser_[\\d.]+_arm64\\.deb$", "beta": {"asset": "^brave-browser-beta_[\\d.]+_arm64\\.deb$"}}
       ]
@@ -65,7 +65,7 @@
       "targets": [
         {"platforms": ["windows-x64"], "type": "direct", "url": "https://update.code.visualstudio.com/latest/win32-x64/stable", "file": "^VSCode(User)?Setup-x64-[\\d.]+\\.exe$", "beta": {"url": "https://update.code.visualstudio.com/latest/win32-x64/insider", "file": "^VSCodeSetup-x64-[\\d.]+-insider\\.exe$"}},
         {"platforms": ["windows-arm64"], "type": "direct", "url": "https://update.code.visualstudio.com/latest/win32-arm64/stable", "file": "^VSCode(User)?Setup-arm64-[\\d.]+\\.exe$", "beta": {"url": "https://update.code.visualstudio.com/latest/win32-arm64/insider", "file": "^VSCodeSetup-arm64-[\\d.]+-insider\\.exe$"}},
-        {"platforms": ["macos-x64", "macos-arm64"], "type": "direct", "url": "https://update.code.visualstudio.com/latest/darwin-universal/stable", "file": "^VSCode-darwin-universal\\.zip$", "beta": {"url": "https://update.code.visualstudio.com/latest/darwin-universal/insider", "rename": "{stem}-insider{ext}", "file": "^VSCode-darwin-universal-insider\\.zip$"}},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://update.code.visualstudio.com/latest/darwin-universal/stable", "file": "^VSCode-darwin-universal\\.zip$", "beta": {"url": "https://update.code.visualstudio.com/latest/darwin-universal/insider", "rename": "{stem}-insider{ext}", "file": "^VSCode-darwin-universal-insider\\.zip$"}},
         {"platforms": ["linux-x64"], "type": "direct", "url": "https://update.code.visualstudio.com/latest/linux-deb-x64/stable", "file": "^code_[\\d.]+-\\d+_amd64\\.deb$", "beta": {"url": "https://update.code.visualstudio.com/latest/linux-deb-x64/insider", "file": "^code-insiders_[\\d.]+-\\d+_amd64\\.deb$"}},
         {"platforms": ["linux-arm64"], "type": "direct", "url": "https://update.code.visualstudio.com/latest/linux-deb-arm64/stable", "file": "^code_[\\d.]+-\\d+_arm64\\.deb$", "beta": {"url": "https://update.code.visualstudio.com/latest/linux-deb-arm64/insider", "file": "^code-insiders_[\\d.]+-\\d+_arm64\\.deb$"}}
       ]
@@ -95,7 +95,6 @@
       "targets": [
         {"platforms": ["windows-x64"], "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+(-\\d+)?-x64\\.msi$", "beta": {"asset": "^KeePassXC-[\\d.]+-(beta|rc)\\d+-x64\\.msi$"}},
         {"platforms": ["windows-arm64"], "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+(-\\d+)?-ARM64\\.msi$", "beta": {"asset": "^KeePassXC-[\\d.]+-(beta|rc)\\d+-ARM64\\.msi$"}},
-        {"platforms": ["macos-x64"], "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+(-\\d+)?-x86_64\\.dmg$", "beta": {"asset": "^KeePassXC-[\\d.]+-(beta|rc)\\d+-x86_64\\.dmg$"}},
         {"platforms": ["macos-arm64"], "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+(-\\d+)?-arm64\\.dmg$", "beta": {"asset": "^KeePassXC-[\\d.]+-(beta|rc)\\d+-arm64\\.dmg$"}},
         {"platforms": ["linux-x64"], "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+(-\\d+)?-x86_64\\.AppImage$", "beta": {"asset": "^KeePassXC-[\\d.]+-(beta|rc)\\d+-x86_64\\.AppImage$"}},
         {"platforms": ["linux-arm64"], "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+(-\\d+)?-aarch64\\.AppImage$", "beta": {"asset": "^KeePassXC-[\\d.]+-(beta|rc)\\d+-aarch64\\.AppImage$"}}
@@ -108,7 +107,6 @@
       "targets": [
         {"platforms": ["windows-x64"], "type": "github", "repo": "obsproject/obs-studio", "asset": "^OBS-Studio-[\\d.]+-Windows-x64-Installer\\.exe$", "beta": {"asset": "^OBS-Studio-[\\d.]+-(beta|rc)\\d+-Windows-x64-Installer\\.exe$"}},
         {"platforms": ["windows-arm64"], "type": "github", "repo": "obsproject/obs-studio", "asset": "^OBS-Studio-[\\d.]+-Windows-arm64\\.zip$", "beta": {"asset": "^OBS-Studio-[\\d.]+-(beta|rc)\\d+-Windows-arm64\\.zip$"}},
-        {"platforms": ["macos-x64"], "type": "github", "repo": "obsproject/obs-studio", "asset": "^OBS-Studio-[\\d.]+-macOS-Intel\\.dmg$", "beta": {"asset": "^OBS-Studio-[\\d.]+-(beta|rc)\\d+-macOS-Intel\\.dmg$"}},
         {"platforms": ["macos-arm64"], "type": "github", "repo": "obsproject/obs-studio", "asset": "^OBS-Studio-[\\d.]+-macOS-Apple\\.dmg$", "beta": {"asset": "^OBS-Studio-[\\d.]+-(beta|rc)\\d+-macOS-Apple\\.dmg$"}},
         {"platforms": ["linux-x64"], "type": "github", "repo": "obsproject/obs-studio", "asset": "^OBS-Studio-[\\d.]+-Ubuntu-[\\d.]+-x86_64\\.deb$", "beta": {"asset": "^OBS-Studio-[\\d.]+-(beta|rc)\\d+-Ubuntu-[\\d.]+-x86_64\\.deb$"}}
       ]
@@ -120,7 +118,7 @@
       "targets": [
         {"platforms": ["windows-x64"], "type": "github", "repo": "audacity/audacity", "asset": "^audacity-win-[\\d.]+-(x86_64\\.msi|64bit\\.exe)$", "beta": {"asset": "^audacity-(win-)?[\\d.]+-(alpha|beta|rc)\\.?-?\\d+-x86_64\\.msi$"}},
         {"platforms": ["windows-arm64"], "type": "github", "repo": "audacity/audacity", "asset": "^audacity-win-[\\d.]+-arm64\\.msi$", "beta": {"asset": "^audacity-(win-)?[\\d.]+-(alpha|beta|rc)\\.?-?\\d+-(arm64|aarch64)\\.msi$"}},
-        {"platforms": ["macos-x64", "macos-arm64"], "type": "github", "repo": "audacity/audacity", "asset": "^audacity-macOS-[\\d.]+-universal\\.dmg$", "beta": {"asset": "^audacity-(macOS-)?[\\d.]+-(alpha|beta|rc)\\.?-?\\d+-universal\\.dmg$"}},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "audacity/audacity", "asset": "^audacity-macOS-[\\d.]+-universal\\.dmg$", "beta": {"asset": "^audacity-(macOS-)?[\\d.]+-(alpha|beta|rc)\\.?-?\\d+-universal\\.dmg$"}},
         {"platforms": ["linux-x64"], "type": "github", "repo": "audacity/audacity", "asset": "^audacity-linux-[\\d.]+-(x86_64|x64).*\\.AppImage$", "beta": {"asset": "^audacity-(linux-)?[\\d.]+-(alpha|beta|rc)\\.?-?\\d+-x86_64\\.AppImage$"}},
         {"platforms": ["linux-arm64"], "type": "github", "repo": "audacity/audacity", "asset": "^audacity-linux-[\\d.]+-aarch64\\.AppImage$", "beta": {"asset": "^audacity-(linux-)?[\\d.]+-(alpha|beta|rc)\\.?-?\\d+-aarch64\\.AppImage$"}}
       ]
@@ -131,7 +129,6 @@
       "homepage": "https://www.videolan.org/vlc/", "install": "Windows silent install: vlc-*-win64.exe /S",
       "targets": [
         {"platforms": ["windows-x64"], "type": "html-index", "index": "https://download.videolan.org/pub/videolan/vlc/last/win64/", "asset": "^vlc-[\\d.]+-win64\\.exe$", "sha256_suffix": ".sha256"},
-        {"platforms": ["macos-x64"], "type": "html-index", "index": "https://download.videolan.org/pub/videolan/vlc/last/macosx/", "asset": "^vlc-[\\d.]+-intel64\\.dmg$"},
         {"platforms": ["macos-arm64"], "type": "html-index", "index": "https://download.videolan.org/pub/videolan/vlc/last/macosx/", "asset": "^vlc-[\\d.]+-arm64\\.dmg$"}
       ]
     },
@@ -168,7 +165,7 @@
       "targets": [
         {"platforms": ["windows-x64"], "type": "github", "repo": "localsend/localsend", "asset": "^LocalSend-[\\d.]+-windows-x86-64\\.exe$"},
         {"platforms": ["windows-arm64"], "type": "github", "repo": "localsend/localsend", "asset": "^LocalSend-[\\d.]+-windows-arm-64\\.zip$"},
-        {"platforms": ["macos-x64", "macos-arm64"], "type": "github", "repo": "localsend/localsend", "asset": "^LocalSend-[\\d.]+\\.dmg$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "localsend/localsend", "asset": "^LocalSend-[\\d.]+\\.dmg$"},
         {"platforms": ["linux-x64"], "type": "github", "repo": "localsend/localsend", "asset": "^LocalSend-[\\d.]+-linux-x86-64\\.AppImage$"},
         {"platforms": ["linux-arm64"], "type": "github", "repo": "localsend/localsend", "asset": "^LocalSend-[\\d.]+-linux-arm-64\\.deb$"}
       ]
@@ -254,7 +251,6 @@
       "homepage": "https://www.arduino.cc/en/software",
       "targets": [
         {"platforms": ["windows-x64", "windows-arm64"], "type": "github", "repo": "arduino/arduino-ide", "asset": "^arduino-ide_[\\d.]+_Windows_64bit\\.exe$"},
-        {"platforms": ["macos-x64"], "type": "github", "repo": "arduino/arduino-ide", "asset": "^arduino-ide_[\\d.]+_macOS_64bit\\.dmg$"},
         {"platforms": ["macos-arm64"], "type": "github", "repo": "arduino/arduino-ide", "asset": "^arduino-ide_[\\d.]+_macOS_arm64\\.dmg$"},
         {"platforms": ["linux-x64"], "type": "github", "repo": "arduino/arduino-ide", "asset": "^arduino-ide_[\\d.]+_Linux_64bit\\.AppImage$"}
       ]
@@ -268,7 +264,7 @@
       "homepage": "https://www.raspberrypi.com/software/",
       "targets": [
         {"platforms": ["windows-x64", "windows-arm64"], "type": "github", "repo": "raspberrypi/rpi-imager", "asset": "^imager_[\\d.]+\\.exe$"},
-        {"platforms": ["macos-x64", "macos-arm64"], "type": "github", "repo": "raspberrypi/rpi-imager", "asset": "^imager_[\\d.]+\\.dmg$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "raspberrypi/rpi-imager", "asset": "^imager_[\\d.]+\\.dmg$"},
         {"platforms": ["linux-x64"], "type": "github", "repo": "raspberrypi/rpi-imager", "asset": "^imager_[\\d.]+_amd64\\.AppImage$"},
         {"platforms": ["linux-arm64"], "type": "github", "repo": "raspberrypi/rpi-imager", "asset": "^imager_[\\d.]+_arm64\\.AppImage$"}
       ]
@@ -295,7 +291,6 @@
       "targets": [
         {"platforms": ["windows-x64"], "type": "direct", "url": "https://central.github.com/deployments/desktop/desktop/latest/win32?format=msi", "file": "^GitHubDesktopSetup-x64(-[\\d.]+)?\\.(exe|msi)$", "rename": "{stem}-{version}{ext}"},
         {"platforms": ["windows-arm64"], "type": "direct", "url": "https://central.github.com/deployments/desktop/desktop/latest/win32-arm64?format=msi", "file": "^GitHubDesktopSetup-arm64(-[\\d.]+)?\\.(exe|msi)$", "rename": "{stem}-{version}{ext}"},
-        {"platforms": ["macos-x64"], "type": "direct", "url": "https://central.github.com/deployments/desktop/desktop/latest/darwin", "file": "^GitHubDesktop-x64(-[\\d.]+)?\\.zip$", "rename": "{stem}-{version}{ext}"},
         {"platforms": ["macos-arm64"], "type": "direct", "url": "https://central.github.com/deployments/desktop/desktop/latest/darwin-arm64", "file": "^GitHubDesktop-arm64(-[\\d.]+)?\\.zip$", "rename": "{stem}-{version}{ext}"}
       ]
     },
@@ -309,7 +304,7 @@
       "targets": [
         {"platforms": ["windows-x64"], "type": "github", "repo": "tangency-labs/solidcraft", "asset": "^solidcraft-[\\d.]+-windows-x64\\.msi$"},
         {"platforms": ["windows-arm64"], "type": "github", "repo": "tangency-labs/solidcraft", "asset": "^solidcraft-[\\d.]+-windows-arm64\\.msi$"},
-        {"platforms": ["macos-x64", "macos-arm64"], "type": "github", "repo": "tangency-labs/solidcraft", "asset": "^solidcraft-[\\d.]+-macos-universal\\.dmg$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "tangency-labs/solidcraft", "asset": "^solidcraft-[\\d.]+-macos-universal\\.dmg$"},
         {"platforms": ["linux-x64"], "type": "github", "repo": "tangency-labs/solidcraft", "asset": "^solidcraft-[\\d.]+-linux-x86_64\\.AppImage$"},
         {"platforms": ["linux-arm64"], "type": "github", "repo": "tangency-labs/solidcraft", "asset": "^solidcraft-[\\d.]+-linux-aarch64\\.AppImage$"}
       ]

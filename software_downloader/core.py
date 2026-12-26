@@ -31,7 +31,6 @@ TIMEOUT = 30
 PLATFORMS = {
     "windows-x64": "Windows x64",
     "windows-arm64": "Windows ARM64",
-    "macos-x64": "macOS Intel",
     "macos-arm64": "macOS Apple Silicon",
     "linux-x64": "Linux x64",
     "linux-arm64": "Linux ARM64",
@@ -368,7 +367,8 @@ def guess_systems(name: str) -> list:
         system, x64 = "windows", x64 or not arm      # plain "Windows" nearly always means x64
     else:
         return []
-    return [f"{system}-{a}" for a, on in (("x64", x64 or not arm), ("arm64", arm or not x64)) if on]
+    found = [f"{system}-{a}" for a, on in (("x64", x64 or not arm), ("arm64", arm or not x64)) if on]
+    return [p for p in found if p in PLATFORMS]           # Intel Macs are not supported
 
 
 @dataclass
@@ -410,9 +410,11 @@ def list_subfolders(folder: str, entries: list, with_size: bool = True) -> list:
 def load_state(folder: str) -> dict:
     try:
         with open(os.path.join(folder, STATE_FILE), encoding="utf-8") as f:
-            return json.load(f)
+            state = json.load(f)
     except (OSError, ValueError):
         return {}
+    # Up to version 1.0, Mac installers that run on every Mac were recorded for Intel Macs as well.
+    return {k.replace("macos-x64,macos-arm64", "macos-arm64"): v for k, v in state.items()}
 
 
 def save_state(folder: str, state: dict) -> None:

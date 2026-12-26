@@ -42,9 +42,10 @@ Get the build for your system from the [Releases](../../releases) page:
 | Windows, most PCs (Intel / AMD) | `LatestVersionSoftwareDownloader-windows-x64.exe` |
 | Windows on ARM (Snapdragon) | `LatestVersionSoftwareDownloader-windows-arm64.exe` |
 | Mac with Apple Silicon (M1 or newer) | `LatestVersionSoftwareDownloader-macos-arm64.zip` |
-| Mac with an Intel processor | `LatestVersionSoftwareDownloader-macos-x64.zip` |
 | Linux, most PCs (Intel / AMD) | `LatestVersionSoftwareDownloader-linux-x64.tar.gz` |
 | Linux on ARM (such as a 64-bit Raspberry Pi) | `LatestVersionSoftwareDownloader-linux-arm64.tar.gz` |
+
+Intel Macs are not supported: the app doesn't run on them or download installers made only for them.
 
 There's nothing to install. The apps aren't code-signed, so your system may warn you the first time:
 
@@ -89,7 +90,7 @@ Press **Edit custom catalog**. That opens `catalog.custom.json` in your settings
       "targets": [
         { "platforms": ["windows-x64"], "type": "github",
           "repo": "owner/project", "asset": "^ExampleSetup-[\\d.]+-x64\\.exe$" },
-        { "platforms": ["macos-x64", "macos-arm64"], "type": "direct",
+        { "platforms": ["macos-arm64"], "type": "direct",
           "url": "https://example.org/download/latest/mac", "file": "^Example-[\\d.]+\\.dmg$" },
         { "platforms": ["linux-x64"], "type": "html-index",
           "index": "https://example.org/releases/latest/", "asset": "^example-[\\d.]+-x86_64\\.AppImage$",
@@ -112,7 +113,7 @@ Press **Edit custom catalog**. That opens `catalog.custom.json` in your settings
 
 | Field | Meaning |
 | --- | --- |
-| `platforms` | Any of `windows-x64`, `windows-arm64`, `macos-x64`, `macos-arm64`, `linux-x64`, `linux-arm64`, `raspberry-pi` (system images) |
+| `platforms` | Any of `windows-x64`, `windows-arm64`, `macos-arm64`, `linux-x64`, `linux-arm64`, `raspberry-pi` (system images) |
 | `type: github` | Latest non-prerelease release of `repo`; picks the asset matching `asset` and verifies its SHA-256 |
 | `type: direct` | A vendor URL that always redirects to the newest file; `file` matches the downloaded file name |
 | `type: html-index` | A vendor download directory page; picks the highest version matching `asset` |
@@ -143,7 +144,7 @@ pip install pyinstaller
 pyinstaller --onefile --windowed --name LatestVersionSoftwareDownloader --add-data "software_downloader/catalog.json;software_downloader" run.py
 ```
 
-(Use `:` instead of `;` in `--add-data` on macOS and Linux.) PyInstaller can only build for the system it runs on, so the included GitHub Actions workflow builds all six versions. It also runs each one, and tries the Linux app on every distribution listed above. Push a tag like `v1.0` and the files are attached to a Release.
+(Use `:` instead of `;` in `--add-data` on macOS and Linux.) PyInstaller can only build for the system it runs on, so the included GitHub Actions workflow builds all five versions. It also runs each one, and tries the Linux app on every distribution listed above. Push a tag like `v1.0` and the files are attached to a Release.
 
 ## License
 

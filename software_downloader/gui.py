@@ -852,7 +852,7 @@ class SubfolderWindow(tk.Toplevel):
         bar.add(ttk.Button(bar, text="Cancel", command=self.destroy))
         mid = ttk.Frame(self)
         mid.pack(fill="both", expand=True, padx=px(12))
-        short = {"macos-arm64": "Mac Apple", "macos-x64": "Mac Intel", "windows-arm64": "Win ARM64",
+        short = {"macos-arm64": "Mac Apple", "windows-arm64": "Win ARM64",
                  "windows-x64": "Win x64", "raspberry-pi": "Pi image"}
         self.tree = ttk.Treeview(mid, columns=("name", *core.PLATFORMS), show="headings", height=4, selectmode="browse")
         self.tree.heading("name", text="Subfolder")
