@@ -11,7 +11,7 @@ Choose your folder and press **Update**. The app:
 - removes the old versions to save space, or keeps them if you prefer
 - makes a readable list of what each program is for
 
-You choose which systems to download for: Windows, Mac, Linux or Raspberry Pi. It skips paid software, leaves your subfolders alone, and tells you when a program only offers a web installer.
+You choose which systems to download for: Windows, Mac, Linux or Raspberry Pi. It skips paid software, leaves your other folders alone, and tells you when a program only offers a web installer.
 
 It doesn't install anything on your computer. It only keeps the installer files ready for when you need them. Free and open source.
 
@@ -28,7 +28,7 @@ When you press **Update**, the app:
 7. **Warns about web-only installers** (Steam, Spotify, Office, Creative Cloud, Battle.net, EA app...). It skips them and lists them at the end, because a stub like `SteamSetup.exe` won't work without internet.
 8. Shows whether each program is **open source** ("Yes", "No (free)" or "No (paid)").
 9. **Never touches paid software.** SOLIDWORKS, AutoCAD, MATLAB, Acrobat Pro, Office and Creative Cloud are recognised and listed, but never downloaded, updated or deleted. You can mark any other program as paid in the custom catalog.
-10. **Never touches subfolders.** Only files directly inside the chosen folder are scanned. Subfolders such as `LLM Models/` or `SOLIDWORKS 2025/` are never scanned, updated or deleted from. They appear in the software list for reference only, with their size and file count.
+10. **Leaves subfolders alone unless you choose them.** Press **Subfolders...** to say which ones hold installers, and for which systems (for example `Mac Software` or `Linux`). New downloads for that system then go there. All others, such as `LLM Models/` or `SOLIDWORKS 2025/` are never scanned, updated or deleted from. They appear in the software list for reference only, with their size and file count.
 11. **Stable by default, beta on request.** Select a program and press **Get beta version** to also keep its beta / experimental build (Firefox Beta, Thunderbird Beta, Chrome Beta, Brave Beta, VS Code Insiders, and the pre-releases of Git, KeePassXC, OBS, Audacity, PowerToys and ShareX). The stable installer always stays, and the beta is saved next to it. When no beta is newer than stable, nothing extra is downloaded and an outdated beta is removed. Press **Stop getting beta** and the beta copy is removed on the next Update.
 
 It shows a progress bar with speed and time left, and has **Pause / Resume** and **Cancel**. Partial downloads are kept, so they resume even after you close the app.
@@ -131,7 +131,7 @@ Only add sources you trust: the vendor's own site or the project's official GitH
 
 * Sources are fixed in the catalog. The app never searches the web for downloads, which is how people end up with fake "download" sites.
 * Downloads must use HTTPS. The one exception is a plain-HTTP mirror when the SHA-256 came from the vendor over HTTPS, and a mismatched file is deleted.
-* It never looks inside subfolders and never deletes paid (commercial) software.
+* It never looks inside a subfolder you haven't chosen, and never deletes paid (commercial) software.
 * Updating a beta never deletes the stable installer, and updating stable never deletes the beta.
 * Old versions are only deleted **after** the new file has fully downloaded and passed verification.
 * The GitHub API allows 60 lookups an hour without a login. If you track a lot of software, add a free GitHub token (no permissions needed) in the app.

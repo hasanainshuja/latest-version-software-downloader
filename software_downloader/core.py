@@ -107,6 +107,7 @@ DEFAULT_CONFIG = {
     "tracked": [],          # catalog ids the user explicitly wants kept
     "untracked": [],        # catalog ids the user explicitly unticked
     "beta": [],             # catalog ids that also get the beta/experimental build
+    "subfolders": {},       # subfolder name -> systems it holds; all other subfolders are left alone
     "sort": ["", False],    # column the table is sorted by ("" = standard order), reversed?
     "delete_old": True,
     "github_token": "",
@@ -275,6 +276,15 @@ class LocalFile:
     entry: Optional[Entry] = None
     target: Optional[Target] = None
     set_aside: bool = False          # an "(older ...)" copy this app kept
+    sub: str = ""                    # the chosen subfolder it is in, "" for the main folder
+
+    @property
+    def folder(self) -> str:
+        return os.path.dirname(self.path)
+
+    @property
+    def rel(self) -> str:
+        return os.path.join(self.sub, self.name) if self.sub else self.name
 
 
 def list_files(folder: str) -> list:
@@ -320,6 +330,47 @@ def scan(folder: str, entries: list) -> list:
     return files
 
 
+def chosen_subfolders(cfg: dict, entries: list) -> dict:
+    """Subfolders the user asked the app to look after: name -> set of systems. Never paid software."""
+    out, chosen = {}, cfg.get("subfolders")
+    for name, systems in (chosen.items() if isinstance(chosen, dict) else ()):
+        systems = {p for p in systems if p in PLATFORMS} if isinstance(systems, list) else set()
+        if (systems and name == os.path.basename(name) and name not in ("", ".", "..")
+                and os.path.isdir(os.path.join(cfg["folder"], name))
+                and not any(e.paid and e.matches_name(name) for e in entries)):
+            out[name] = systems
+    return out
+
+
+def scan_all(folder: str, entries: list, subs) -> list:
+    """The files in the main folder and directly inside the chosen subfolders."""
+    files = scan(folder, entries)
+    for name in subs:
+        inside = scan(os.path.join(folder, name), entries)
+        for lf in inside:
+            lf.sub = name
+        files += inside
+    return files
+
+
+def guess_systems(name: str) -> list:
+    """Which systems a subfolder is probably for, going by its name ("Mac Software", "Windows ARM64")."""
+    words = set(re.findall(r"[a-z]+\d*", name.lower().replace("x86_64", "x64")))
+    arm = bool(words & {"arm", "arm64", "aarch64", "snapdragon"})
+    x64 = bool(words & {"x64", "x86", "amd64", "intel"})
+    if words & {"raspberry", "raspberrypi", "raspios", "rpi"}:
+        return ["raspberry-pi"]
+    if words & {"mac", "macos", "macosx", "osx", "macs", "apple"}:
+        system, arm = "macos", arm or "silicon" in words
+    elif words & {"linux", "ubuntu", "debian", "fedora", "mint", "cachyos"}:
+        system = "linux"
+    elif words & {"windows", "win", "win10", "win11"}:
+        system, x64 = "windows", x64 or not arm      # plain "Windows" nearly always means x64
+    else:
+        return []
+    return [f"{system}-{a}" for a, on in (("x64", x64 or not arm), ("arm64", arm or not x64)) if on]
+
+
 @dataclass
 class SubFolder:
     name: str
@@ -342,7 +393,7 @@ def folder_size(path: str) -> tuple[int, int]:
 
 
 def list_subfolders(folder: str, entries: list, with_size: bool = True) -> list:
-    """Subfolders are never scanned, updated or deleted from. They are only listed."""
+    """All subfolders, for the lists. Only those in chosen_subfolders() are ever looked into."""
     out = []
     if not os.path.isdir(folder):
         return out
@@ -757,7 +808,18 @@ def _is_newer(a: str, b: str) -> Optional[bool]:
     return key(va) > key(vb)
 
 
-def find_older(folder: str, entries: list) -> list:
+def find_older(folder: str, entries: list, subs=()) -> list:
+    """Older versions in the main folder and the chosen subfolders, each folder on its own."""
+    out = _find_older(folder, entries)
+    for name in subs:
+        found = _find_older(os.path.join(folder, name), entries)
+        for o in found:
+            o.file.sub = o.newer.sub = name
+        out += found
+    return sorted(out, key=lambda o: (o.file.entry.name.lower(), o.file.rel.lower()))
+
+
+def _find_older(folder: str, entries: list) -> list:
     """Files in the folder that have a newer version of the same program, for the same system, next to
     them. Never lists paid software, unknown files, subfolders, or the copy the app keeps up to date."""
     state = load_state(folder)
@@ -792,24 +854,24 @@ def find_older(folder: str, entries: list) -> list:
                 best = OlderFile(lf, file_version(lf.name), other, certain)
         if best:
             out.append(best)
-    return sorted(out, key=lambda o: (o.file.entry.name.lower(), o.file.name.lower()))
+    return out
 
 
-def delete_older(folder: str, entries: list, chosen: list) -> tuple[list, list]:
+def delete_older(folder: str, entries: list, chosen: list, subs=()) -> tuple[list, list]:
     """Delete the chosen OlderFile items. Looks again first, so that a file which changed or is no
     longer an older version is left alone. Returns (deleted names, [(name, reason)] not deleted)."""
-    still = {o.file.name: o.file for o in find_older(folder, entries)}
+    still = {o.file.rel: o.file for o in find_older(folder, entries, subs)}
     deleted, failed = [], []
     for o in chosen:
-        now = still.get(o.file.name)
+        now = still.get(o.file.rel)
         if now is None or (now.size, now.mtime) != (o.file.size, o.file.mtime):
-            failed.append((o.file.name, "the file changed since it was listed"))
+            failed.append((o.file.rel, "the file changed since it was listed"))
             continue
         try:
             os.remove(now.path)
-            deleted.append(now.name)
+            deleted.append(now.rel)
         except OSError as ex:
-            failed.append((o.file.name, ex.strerror or str(ex)))
+            failed.append((o.file.rel, ex.strerror or str(ex)))
     return deleted, failed
 
 
@@ -848,24 +910,28 @@ class Updater:
     def run(self, check_only: bool = False) -> Summary:
         s = Summary()
         os.makedirs(self.folder, exist_ok=True)
-        files = scan(self.folder, self.entries)
-        state = load_state(self.folder)
+        subs = chosen_subfolders(self.cfg, self.entries)
+        files = scan_all(self.folder, self.entries, subs)
+        states = {name: load_state(os.path.join(self.folder, name)) for name in ("", *subs)}
         selected = self.selected_entries(files)
         platforms = set(self.cfg.get("platforms") or [current_platform()])
         beta_ids = set(self.cfg.get("beta", []))
 
-        s.skipped_folders = [sf.name for sf in list_subfolders(self.folder, self.entries, with_size=False)]
+        s.skipped_folders = [sf.name for sf in list_subfolders(self.folder, self.entries, with_size=False)
+                             if sf.name not in subs]
+        if subs:
+            self.emit("log", "Subfolders looked after: " + ", ".join(subs))
         if s.skipped_folders:
             self.emit("log", "Subfolders left untouched: " + ", ".join(s.skipped_folders))
 
         jobs = []
         for e in selected:
             if e.paid:
-                s.paid.append((e, [lf.name for lf in files if lf.entry is e]))
+                s.paid.append((e, [lf.rel for lf in files if lf.entry is e]))
                 self.emit("status", e.id, "Paid - never updated")
                 continue
             if not e.offline:
-                s.web_only.append((e, [lf.name for lf in files if lf.entry is e]))
+                s.web_only.append((e, [lf.rel for lf in files if lf.entry is e]))
                 self.emit("status", e.id, "Web installer only")
                 continue
             if not e.targets:
@@ -876,22 +942,28 @@ class Updater:
             if not ts:
                 s.other_system.append(e)
                 self.emit("status", e.id, OTHER_SYSTEM)
-            jobs += [(e, t) for t in ts]
+            homes = {}
+            for t in ts:
+                homes[t.key] = self._homes(e, t, files, states, subs)
+                jobs += [(e, t, sub) for sub in homes[t.key]]
             if e.id in beta_ids and e.has_beta:
-                jobs += [(e, t) for t in e.beta_targets if platforms & set(t.platforms)]
+                for t in e.beta_targets:        # a beta goes next to its stable version
+                    if platforms & set(t.platforms):
+                        jobs += [(e, t, sub) for sub in homes[t.key[:-len(":beta")]]]
 
-        self._remove_unwanted_betas(state, beta_ids, s)
+        for sub, state in states.items():
+            self._remove_unwanted_betas(sub, state, beta_ids, s)
 
         self.emit("log", f"Checking {len(jobs)} download(s) for {len(selected)} program(s)...")
-        for i, (e, t) in enumerate(jobs, 1):
+        for i, (e, t, sub) in enumerate(jobs, 1):
             if self.controls.cancelled.is_set():
                 s.cancelled = True
                 break
             self.emit("overall", i - 1, len(jobs))
             label = (f"{e.name}{' BETA' if t.channel == 'beta' else ''} "
-                     f"[{', '.join(PLATFORMS.get(p, p) for p in t.platforms)}]")
+                     f"[{', '.join(PLATFORMS.get(p, p) for p in t.platforms)}]" + (f" in {sub}" if sub else ""))
             try:
-                self._one(e, t, label, files, state, s, check_only)
+                self._one(e, t, sub, label, files, states[sub], s, check_only)
             except Cancelled:
                 s.cancelled = True
                 self.emit("log", "Cancelled. Partial download kept; Update resumes it.")
@@ -899,29 +971,46 @@ class Updater:
             except (UpdateError, urllib.error.URLError, OSError, ValueError, KeyError) as ex:
                 msg = getattr(ex, "reason", None) or str(ex)
                 s.failed.append((label, str(msg)))
-                self._status(e, t, "Error")
+                self._status(e, t, sub, "Error")
                 self.emit("log", f"  ERROR {label}: {msg}")
-            save_state(self.folder, state)
+            save_state(os.path.join(self.folder, sub), states[sub])
         self.emit("overall", len(jobs), len(jobs))
         return s
 
-    def _remove_unwanted_betas(self, state: dict, beta_ids: set, s: Summary) -> None:
+    def _homes(self, e: Entry, t: Target, files: list, states: dict, subs: dict) -> list:
+        """The folder(s) one build belongs in: wherever it already is; if it is new, the subfolder
+        chosen for its system; otherwise the main folder ("")."""
+        def recorded(sub):
+            name = states[sub].get(f"{e.id}:{t.key}", {}).get("filename")
+            return bool(name) and os.path.isfile(os.path.join(self.folder, sub, name))
+        have = [sub for sub in states if recorded(sub)
+                or any(lf.sub == sub and lf.entry is e and lf.target is t for lf in files)]
+        if have:
+            return have
+        for p in t.platforms:
+            for sub, systems in subs.items():
+                if p in systems:
+                    return [sub]
+        return [""]
+
+    def _remove_unwanted_betas(self, sub: str, state: dict, beta_ids: set, s: Summary) -> None:
         """Beta switched off for a program -> remove the beta copy this app downloaded."""
         for key in [k for k in state if k.endswith(":beta")]:
             if key.split(":", 1)[0] in beta_ids:
                 continue
             rec = state.pop(key)
-            path = os.path.join(self.folder, rec.get("filename", ""))
+            path = os.path.join(self.folder, sub, rec.get("filename", ""))
             if self.cfg.get("delete_old", True) and rec.get("filename") and os.path.isfile(path):
                 os.remove(path)
                 s.deleted.append(rec["filename"])
                 self.emit("log", f"Beta switched off: deleted {rec['filename']}")
-        save_state(self.folder, state)
+        if state or not sub:
+            save_state(os.path.join(self.folder, sub), state)
 
-    def _status(self, e: Entry, t: Target, text: str) -> None:
+    def _status(self, e: Entry, t: Target, sub: str, text: str) -> None:
         """One status per program; several builds are combined so none hides another."""
         per = self._build_status.setdefault(e.id, {})
-        per[t.key] = text
+        per[f"{t.key}:{sub}"] = text
         texts = list(dict.fromkeys(per.values()))
         if len(texts) > 1:
             texts = [f"{'/'.join(PLATFORMS.get(p, p) for p in k.split(':')[0].split(','))}: {v}" for k, v in per.items()]
@@ -931,11 +1020,13 @@ class Updater:
         return {rec.get("filename") for k, rec in state.items()
                 if k.startswith(eid + ":") and k.endswith(":beta") == beta}
 
-    def _one(self, e: Entry, t: Target, label: str, files: list, state: dict, s: Summary,
+    def _one(self, e: Entry, t: Target, sub: str, label: str, files: list, state: dict, s: Summary,
              check_only: bool) -> None:
         beta = t.channel == "beta"
+        folder = os.path.join(self.folder, sub) if sub else self.folder
+        files = [lf for lf in files if lf.sub == sub]          # other folders are never affected
         status = (lambda text: self.emit("beta_status", e.id, text)) if beta else \
-                 (lambda text: self._status(e, t, text))
+                 (lambda text: self._status(e, t, sub, text))
         self.emit("log", f"{label}: looking up latest version...")
         key = f"{e.id}:{t.key}"
         rec = state.get(key, {})
@@ -945,7 +1036,7 @@ class Updater:
             status("No beta newer than stable")
             self.emit("log", "  no beta newer than the stable version right now")
             if rec and self.cfg.get("delete_old", True):
-                path = os.path.join(self.folder, rec.get("filename", ""))
+                path = os.path.join(folder, rec.get("filename", ""))
                 if rec.get("filename") and rec["filename"] not in self._names(state, e.id, False) \
                         and os.path.isfile(path):
                     os.remove(path)
@@ -953,7 +1044,7 @@ class Updater:
                     self.emit("log", f"  deleted outdated beta: {rec['filename']}")
             state.pop(key, None)
             return
-        dest = os.path.join(self.folder, res.filename)
+        dest = os.path.join(folder, res.filename)
         if beta:   # only ever delete earlier betas, never a stable copy
             keep = self._names(state, e.id, False)
             old = [lf for lf in files if lf.entry is e and lf.name not in keep
@@ -988,8 +1079,8 @@ class Updater:
             progress = lambda d, tot, spd: self.emit("progress", d, tot, spd)  # noqa: E731
             if not self.cfg.get("delete_old", True) and os.path.exists(dest):
                 made = time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(dest)))
-                aside = older_name(self.folder, res.filename, rec.get("version") or made)
-                download(res, dest, self.controls, progress, os.path.join(self.folder, aside))
+                aside = older_name(folder, res.filename, rec.get("version") or made)
+                download(res, dest, self.controls, progress, os.path.join(folder, aside))
                 self.emit("log", f"  kept the previous copy as {aside}")
             else:
                 download(res, dest, self.controls, progress)

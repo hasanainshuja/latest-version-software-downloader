@@ -222,7 +222,9 @@ class App(tk.Tk):
         self.folder_var = tk.StringVar(value=self.cfg["folder"])
         ttk.Entry(top, textvariable=self.folder_var).pack(side="left", fill="x", expand=True, padx=6, pady=6)
         ttk.Button(top, text="Browse...", command=self.browse).pack(side="left", padx=2)
-        ttk.Button(top, text="Open folder", command=self.open_folder).pack(side="left", padx=(2, 6))
+        ttk.Button(top, text="Open folder", command=self.open_folder).pack(side="left", padx=2)
+        self.subs_btn = ttk.Button(top, text="Subfolders...", command=self.choose_subfolders)
+        self.subs_btn.pack(side="left", padx=(2, 6))
 
         plat = ttk.LabelFrame(self, text="Download installers for")
         plat.pack(fill="x", **pad)
@@ -362,9 +364,21 @@ class App(tk.Tk):
                  if self.keep_old_var.get() else
                  "Older versions will be deleted on the next Update, once the newest version is in the folder.")
 
+    def chosen(self) -> dict:
+        return core.chosen_subfolders(self.cfg, self.entries)
+
+    def choose_subfolders(self):
+        self.refresh_scan()
+        names = [sf.name for sf in self.subs if not (sf.entry and sf.entry.paid)]
+        if not names:
+            messagebox.showinfo("Subfolders", "There are no subfolders to choose here. Make one in your software "
+                                "folder first, for example 'Mac Software'. (Paid software folders are never offered.)")
+            return
+        SubfolderWindow(self, names)
+
     def find_older(self):
         self.refresh_scan()
-        found = core.find_older(self.cfg["folder"], self.entries)
+        found = core.find_older(self.cfg["folder"], self.entries, self.chosen())
         if not found:
             messagebox.showinfo("Older versions", "No older versions found in this folder.")
             return
@@ -392,7 +406,7 @@ class App(tk.Tk):
         self.save()
         folder = self.cfg["folder"]
         exists = os.path.isdir(folder)
-        self.files = core.scan(folder, self.entries) if exists else []
+        self.files = core.scan_all(folder, self.entries, self.chosen()) if exists else []
         self.subs = core.list_subfolders(folder, self.entries, with_size=False)
         self.present = {lf.entry.id for lf in self.files if lf.entry}
         self.fill_table()
@@ -402,7 +416,8 @@ class App(tk.Tk):
         unknown = sum(1 for lf in self.files if not lf.entry)
         self.log(f"[{time.strftime('%H:%M:%S')}] Scanned {folder}: {len(self.files)} file(s), "
                  f"{len(self.files) - unknown} recognised, {unknown} not recognised, "
-                 f"{len(self.subs)} subfolder(s) left alone.")
+                 f"{len(self.subs) - len(self.chosen())} subfolder(s) left alone"
+                 + (f", {len(self.chosen())} looked after." if self.chosen() else "."))
 
     def sort_by(self, col: str):
         """Click on a heading: sort by it; again: reverse; a third time: back to the standard order."""
@@ -463,7 +478,7 @@ class App(tk.Tk):
         names: dict = {}
         for lf in self.files:
             if lf.entry:
-                names.setdefault(lf.entry.id, []).append(lf.name)
+                names.setdefault(lf.entry.id, []).append(lf.rel)
         folder_view = self.view_var.get() == "folder"
         selected = self.tree.selection()
         rows = []
@@ -492,9 +507,14 @@ class App(tk.Tk):
         if folder_view:
             for lf in self.files:
                 if not lf.entry:
-                    rows.append(("file:" + lf.name, ("other",),
-                                 ("-", "(not recognised)", lf.name, LEFT_ALONE, "", "", "")))
+                    rows.append(("file:" + lf.rel, ("other",),
+                                 ("-", "(not recognised)", lf.rel, LEFT_ALONE, "", "", "")))
+            chosen = self.chosen()
             for sf in self.subs:
+                if sf.name in chosen:
+                    systems = ", ".join(label for p, label in core.PLATFORMS.items() if p in chosen[sf.name])
+                    rows.append(("dir:" + sf.name, (), ("-", "(your subfolder)", sf.name, systems, "", "", "")))
+                    continue
                 what = f"{sf.entry.name} (subfolder)" if sf.entry else "(subfolder)"
                 rows.append(("dir:" + sf.name, ("other",), ("-", what, sf.name, LEFT_ALONE, "", "", "")))
         # Update the rows in place, so the list doesn't jump back to the top.
@@ -595,7 +615,10 @@ class App(tk.Tk):
             self.desc_var.set("Click a column heading to group by it, again to reverse, "
                               "a third time for the standard order.")
         elif sel and sel[0] not in self.by_id:
-            self.desc_var.set("Subfolders are never scanned, updated or deleted." if sel[0].startswith("dir:") else
+            self.desc_var.set(("The app looks after this subfolder. Use 'Subfolders...' to change that."
+                               if sel[0][4:] in self.chosen() else
+                               "This subfolder is never scanned, updated or deleted. Use 'Subfolders...' if it "
+                               "holds installers you want kept up to date.") if sel[0].startswith("dir:") else
                               "The app does not know this file, so it never changes or deletes it. "
                               "Use 'Edit custom catalog' to add it.")
         elif sel:
@@ -629,7 +652,7 @@ class App(tk.Tk):
         if not os.path.isdir(folder):
             messagebox.showinfo(core.APP_NAME, "The folder does not exist yet.")
             return
-        open_path(write_inventory(folder, self.entries))
+        open_path(write_inventory(folder, self.entries, self.chosen()))
 
     def edit_catalog(self):
         path = core.ensure_user_catalog()
@@ -662,7 +685,7 @@ class App(tk.Tk):
             try:
                 summary = updater.run(check_only)
                 if not check_only:
-                    write_inventory(folder, self.entries)
+                    write_inventory(folder, self.entries, core.chosen_subfolders(updater.cfg, self.entries))
                 self.q.put(("done", summary, check_only))
             except Exception as ex:  # report anything unexpected instead of dying silently
                 self.q.put(("crash", repr(ex)))
@@ -690,6 +713,7 @@ class App(tk.Tk):
         self.update_btn.configure(state=st)
         self.check_btn.configure(state=st)
         self.older_btn.configure(state=st)
+        self.subs_btn.configure(state=st)
         self.pause_btn.configure(state="normal" if running else "disabled", text="Pause")
         self.cancel_btn.configure(state="normal" if running else "disabled")
         self._update_beta_button()
@@ -800,6 +824,77 @@ class App(tk.Tk):
         self.destroy()
 
 
+class SubfolderWindow(tk.Toplevel):
+    """The user ticks which systems each subfolder holds. Folders without a tick are left alone."""
+
+    def __init__(self, app: App, names: list):
+        super().__init__(app)
+        self.app, self.names = app, names
+        px = app.px
+        saved = app.cfg.get("subfolders") or {}
+        # Folders that were never set up get a suggestion from their name; it counts only after Save.
+        self.systems = {n: set(saved[n] if n in saved else core.guess_systems(n)) for n in names}
+        self.title("Subfolders")
+        self.transient(app)
+        width = min(px(960), int(self.winfo_screenwidth() * 0.95))
+        height = min(px(420), int(self.winfo_screenheight() * 0.8))
+        self.geometry(f"{width}x{height}+{max(0, app.winfo_rootx() + px(20))}+{max(0, app.winfo_rooty() + px(40))}")
+        self.minsize(min(px(560), width), min(px(280), height))
+        intro = ttk.Label(self, text="Tick the systems each subfolder holds. The app then keeps the installers in it up "
+                          "to date (and deletes old versions, unless you keep them), and puts new downloads for that "
+                          "system there. Files already in another folder stay where they are. "
+                          "Subfolders with no tick are left alone.")
+        intro.pack(fill="x", padx=px(12), pady=(px(10), px(6)))
+        intro.bind("<Configure>", lambda e: intro.configure(wraplength=max(px(200), e.width)))
+        bar = Flow(self, px(8))
+        bar.pack(side="bottom", fill="x", padx=px(12), pady=px(10))
+        bar.add(ttk.Button(bar, text="Save", command=self.save))
+        bar.add(ttk.Button(bar, text="Cancel", command=self.destroy))
+        mid = ttk.Frame(self)
+        mid.pack(fill="both", expand=True, padx=px(12))
+        short = {"macos-arm64": "Mac Apple", "macos-x64": "Mac Intel", "windows-arm64": "Win ARM64",
+                 "windows-x64": "Win x64", "raspberry-pi": "Pi image"}
+        self.tree = ttk.Treeview(mid, columns=("name", *core.PLATFORMS), show="headings", height=4, selectmode="browse")
+        self.tree.heading("name", text="Subfolder")
+        self.tree.column("name", width=px(220), minwidth=px(120))
+        for p, label in core.PLATFORMS.items():
+            self.tree.heading(p, text=short.get(p, label))
+            self.tree.column(p, width=px(100), minwidth=px(60), anchor="center", stretch=False)
+        sb = ttk.Scrollbar(mid, orient="vertical", command=self.tree.yview)
+        self.tree.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        self.tree.pack(side="left", fill="both", expand=True)
+        for i in range(len(names)):
+            self.tree.insert("", "end", iid=str(i))
+            self._show(i)
+        self.tree.bind("<Button-1>", self._click)
+        self.bind("<Escape>", lambda _: self.destroy())
+        self.wait_visibility()
+        self.grab_set()
+
+    def _show(self, i: int):
+        name = self.names[i]
+        self.tree.item(str(i), values=(name, *("☑" if p in self.systems[name] else "☐" for p in core.PLATFORMS)))
+
+    def _click(self, event):
+        row, col = self.tree.identify_row(event.y), self.tree.identify_column(event.x)
+        if row and self.tree.identify_region(event.x, event.y) == "cell" and col != "#1":
+            self.systems[self.names[int(row)]] ^= {list(core.PLATFORMS)[int(col[1:]) - 2]}
+            self._show(int(row))
+
+    def save(self):
+        app = self.app
+        kept = {n: s for n, s in (app.cfg.get("subfolders") or {}).items() if n not in self.names}
+        app.cfg["subfolders"] = {**kept, **{n: [p for p in core.PLATFORMS if p in self.systems[n]] for n in self.names}}
+        self.destroy()
+        # A folder for a system only makes sense if that system is ticked in the main window.
+        for p in sorted(set().union(*app.chosen().values()) if app.chosen() else ()):
+            if not app.plat_vars[p].get():
+                app.plat_vars[p].set(True)
+                app.log(f"Also ticked {core.PLATFORMS[p]}, because one of your subfolders is for it.")
+        app.rescan()
+
+
 class OlderWindow(tk.Toplevel):
     """Lists older versions in the folder; the user ticks the ones to delete."""
 
@@ -826,8 +921,8 @@ class OlderWindow(tk.Toplevel):
             self.note.pack(side="bottom", fill="x", padx=px(12))
         mid = ttk.Frame(self)
         mid.pack(fill="both", expand=True, padx=px(12))
-        cols = (("tick", "Delete", 64), ("name", "Software", 170), ("file", "Older file", 270),
-                ("version", "Version", 100), ("newer", "Newer file you have", 230), ("size", "Size", 80))
+        cols = (("tick", "Delete", 64), ("name", "Software", 170), ("file", "Older file", 255),
+                ("version", "Version", 100), ("newer", "Newer file you have", 220), ("size", "Size", 80))
         self.tree = ttk.Treeview(mid, columns=[c for c, _, _ in cols], show="headings", height=4, selectmode="browse")
         for c, text, w in cols:
             self.tree.heading(c, text=text)
@@ -849,8 +944,8 @@ class OlderWindow(tk.Toplevel):
         self.tree.delete(*self.tree.get_children())
         for i, o in enumerate(self.found):
             self.tree.insert("", "end", iid=str(i), values=(
-                "", o.file.entry.name, o.file.name, (o.version or "unknown") + ("" if o.certain else " *"),
-                o.newer.name, fmt_bytes(o.file.size)))
+                "", o.file.entry.name, o.file.rel, (o.version or "unknown") + ("" if o.certain else " *"),
+                o.newer.rel, fmt_bytes(o.file.size)))
         self._refresh()
 
     def _refresh(self):
@@ -879,7 +974,7 @@ class OlderWindow(tk.Toplevel):
         chosen = [self.found[i] for i in sorted(self.ticked)]
         if not chosen:
             return
-        names = [f"• {o.file.name}" for o in chosen]
+        names = [f"• {o.file.rel}" for o in chosen]
         if len(names) > 15:
             names = names[:15] + [f"...and {len(names) - 15} more"]
         size = fmt_bytes(sum(o.file.size for o in chosen))
@@ -889,18 +984,18 @@ class OlderWindow(tk.Toplevel):
                                    icon="warning", default="no", parent=self):
             return
         folder = self.app.cfg["folder"]
-        deleted, failed = core.delete_older(folder, self.app.entries, chosen)
+        deleted, failed = core.delete_older(folder, self.app.entries, chosen, self.app.chosen())
         for name in deleted:
             self.app.log(f"Deleted older version: {name}")
         for name, why in failed:
             self.app.log(f"Not deleted: {name} ({why})")
         self.app.refresh_scan()
         if deleted and os.path.exists(os.path.join(folder, core.LIST_BASENAME + ".html")):
-            write_inventory(folder, self.app.entries)
+            write_inventory(folder, self.app.entries, self.app.chosen())
         if failed:
             messagebox.showwarning("Older versions", "Some files were not deleted:\n\n"
                                    + "\n".join(f"• {n}: {why}" for n, why in failed), parent=self)
-        self.found, self.ticked = core.find_older(folder, self.app.entries), set()
+        self.found, self.ticked = core.find_older(folder, self.app.entries, self.app.chosen()), set()
         if self.found:
             self.show()
         else:
