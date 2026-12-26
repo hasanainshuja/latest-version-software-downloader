@@ -10,6 +10,7 @@ import os
 import platform
 import re
 import shutil
+import struct
 import sys
 import threading
 import time
@@ -20,7 +21,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Optional
 
 APP_NAME = "Latest Version Software Downloader"
-APP_VERSION = "1.2"
+APP_VERSION = "1.2.1"
 USER_AGENT = f"LatestVersionSoftwareDownloader/{APP_VERSION}"
 OTHER_SYSTEM = "Skipped (other system)"
 STATE_FILE = ".offline-updater-state.json"
@@ -310,19 +311,113 @@ class LocalFile:
         return os.path.join(self.sub, self.name) if self.sub else self.name
 
 
+# Folders shared over the network. Windows can give wrong answers about single files and folders
+# there (seen with a drive shared by a Mac): for 10 seconds it repeats the answer it gave for another
+# path, so a folder looks like a file ("The directory name is invalid") or the other way round.
+# Opening a folder and listing it through that handle does give true answers, so on network drives
+# everything below is looked up in such a listing.
+@dataclass
+class Item:
+    name: str
+    is_dir: bool
+    size: int
+    mtime: float
+    link: bool = False
+
+
+def on_network(path: str) -> bool:
+    if os.name != "nt":
+        return False
+    drive = os.path.splitdrive(os.path.abspath(path))[0]
+    if drive.startswith("\\\\"):
+        return True
+    import ctypes
+    return ctypes.windll.kernel32.GetDriveTypeW(ctypes.c_wchar_p(drive + "\\")) == 4       # DRIVE_REMOTE
+
+
+def _list_by_handle(folder: str) -> list:
+    import ctypes
+    from ctypes import wintypes as w
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateFileW.argtypes = [w.LPCWSTR, w.DWORD, w.DWORD, w.LPVOID, w.DWORD, w.DWORD, w.HANDLE]
+    k.CreateFileW.restype = w.HANDLE
+    k.GetFileInformationByHandleEx.argtypes = [w.HANDLE, ctypes.c_int, w.LPVOID, w.DWORD]
+    k.CloseHandle.argtypes = [w.HANDLE]
+
+    def error():
+        ex = ctypes.WinError(ctypes.get_last_error())
+        return OSError(ex.errno, ex.strerror, folder, ex.winerror)
+    # list only, shared with everyone, must exist, FILE_FLAG_BACKUP_SEMANTICS (needed for folders)
+    handle = k.CreateFileW(os.path.abspath(folder), 1, 7, None, 3, 0x02000000, None)
+    if handle in (None, w.HANDLE(-1).value):
+        raise error()
+    items, head = [], struct.Struct("<IIqqqqqqIII")
+    try:
+        buf = ctypes.create_string_buffer(65536)
+        while k.GetFileInformationByHandleEx(handle, 14, buf, len(buf)):        # FileFullDirectoryInfo
+            raw, at = buf.raw, 0
+            while True:
+                step, _, _, _, written, _, size, _, attributes, length, _ = head.unpack_from(raw, at)
+                name = raw[at + head.size:at + head.size + length].decode("utf-16-le", "surrogatepass")
+                if name not in (".", ".."):
+                    items.append(Item(name, bool(attributes & 0x10), size, written / 1e7 - 11644473600,
+                                      bool(attributes & 0x400)))
+                if not step:
+                    break
+                at += step
+        if ctypes.get_last_error() != 18:           # ERROR_NO_MORE_FILES: the normal end
+            raise error()
+    finally:
+        k.CloseHandle(handle)
+    return items
+
+
+def list_folder(folder: str) -> list:
+    """Everything in a folder, sorted by name. Raises OSError if it can't be read."""
+    if on_network(folder):
+        items = _list_by_handle(folder)
+    else:
+        items = []
+        with os.scandir(folder) as entries:
+            for e in entries:
+                try:
+                    st = e.stat()
+                except OSError:             # a broken link, or gone since
+                    continue
+                items.append(Item(e.name, e.is_dir(), st.st_size, st.st_mtime, e.is_symlink()))
+    return sorted(items, key=lambda i: i.name.lower())
+
+
+def folder_exists(path: str) -> bool:
+    if not on_network(path):
+        return os.path.isdir(path)
+    try:
+        list_folder(path)
+        return True
+    except OSError:
+        return False
+
+
+def file_info(path: str) -> Optional[Item]:
+    """The file's size and date, or None if there is no such file."""
+    if on_network(path):
+        folder, name = os.path.split(path)
+        try:
+            return next((i for i in list_folder(folder) if i.name.lower() == name.lower() and not i.is_dir), None)
+        except FileNotFoundError:
+            return None
+    if not os.path.isfile(path):
+        return None
+    st = os.stat(path)
+    return Item(os.path.basename(path), False, st.st_size, st.st_mtime)
+
+
 def list_files(folder: str) -> list:
     out = []
-    if not os.path.isdir(folder):
-        return out
-    for name in sorted(os.listdir(folder), key=str.lower):
-        low = name.lower()
-        if name.startswith(".") or low in IGNORED_NAMES or low.endswith(IGNORED_SUFFIXES):
-            continue
-        path = os.path.join(folder, name)
-        if not os.path.isfile(path):
-            continue
-        st = os.stat(path)
-        out.append(LocalFile(name, path, st.st_size, st.st_mtime))
+    for i in list_folder(folder) if folder_exists(folder) else ():
+        low = i.name.lower()
+        if not (i.is_dir or i.name.startswith(".") or low in IGNORED_NAMES or low.endswith(IGNORED_SUFFIXES)):
+            out.append(LocalFile(i.name, os.path.join(folder, i.name), i.size, i.mtime))
     return out
 
 
@@ -335,7 +430,7 @@ def older_name(folder: str, name: str, version: str) -> str:
     stem, ext = split_ext(name)
     label = re.sub(r"[^\w.+-]", "_", version)
     new, n = f"{stem} (older {label}){ext}", 2
-    while os.path.exists(os.path.join(folder, new)):
+    while file_info(os.path.join(folder, new)):
         new, n = f"{stem} (older {label} {n}){ext}", n + 1
     return new
 
@@ -361,11 +456,11 @@ def chosen_subfolders(cfg: dict, entries: list) -> dict:
     for name, systems in (chosen.items() if isinstance(chosen, dict) else ()):
         systems = {p for p in systems if p in PLATFORMS} if isinstance(systems, list) else set()
         if (systems and name == os.path.basename(name) and name not in ("", ".", "..")
-                and os.path.isdir(os.path.join(cfg["folder"], name))
+                and folder_exists(os.path.join(cfg["folder"], name))
                 and not any(e.paid and e.matches_name(name) for e in entries)):
             out[name] = systems
     path = os_folder(cfg)
-    if path and os.path.isdir(path):
+    if path and folder_exists(path):
         def same(a, b):
             return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
         if not same(path, cfg["folder"]):
@@ -423,25 +518,26 @@ class SubFolder:
 
 
 def folder_size(path: str) -> tuple[int, int]:
-    total = count = 0
-    for root, _dirs, names in os.walk(path):
-        for n in names:
-            try:
-                total += os.path.getsize(os.path.join(root, n))
-                count += 1
-            except OSError:
-                pass
+    total, count, todo = 0, 0, [path]
+    while todo:
+        here = todo.pop()
+        try:
+            for i in list_folder(here):
+                if not i.is_dir:
+                    total, count = total + i.size, count + 1
+                elif not i.link:
+                    todo.append(os.path.join(here, i.name))
+        except OSError:
+            pass
     return total, count
 
 
 def list_subfolders(folder: str, entries: list, with_size: bool = True) -> list:
     """All subfolders, for the lists. Only those in chosen_subfolders() are ever looked into."""
     out = []
-    if not os.path.isdir(folder):
-        return out
-    for name in sorted(os.listdir(folder), key=str.lower):
-        path = os.path.join(folder, name)
-        if not os.path.isdir(path):
+    for item in list_folder(folder) if folder_exists(folder) else ():
+        name, path = item.name, os.path.join(folder, item.name)
+        if not item.is_dir:
             continue
         size, count = folder_size(path) if with_size else (0, 0)
         entry = next((e for e in entries if e.matches_name(name)), None)
@@ -775,14 +871,15 @@ def download(res: Resolved, dest: str, controls: Controls, progress: ProgressFn,
     part = dest + ".part"
     meta = part + ".json"
     done = 0
-    if os.path.exists(part):
+    begun = file_info(part)
+    if begun:
         try:
             with open(meta, encoding="utf-8") as f:
                 if json.load(f).get("fingerprint") == res.fingerprint:
-                    done = os.path.getsize(part)
+                    done = begun.size
         except (OSError, ValueError):
             pass
-    if done == 0 and os.path.exists(part):
+    if done == 0 and begun:
         os.remove(part)
     with open(meta, "w", encoding="utf-8") as f:
         json.dump({"fingerprint": res.fingerprint, "url": res.url}, f)
@@ -845,7 +942,7 @@ def download(res: Resolved, dest: str, controls: Controls, progress: ProgressFn,
         if h.hexdigest().lower() != res.sha256.lower():
             os.remove(part)
             raise UpdateError("SHA-256 checksum mismatch: file deleted (corrupt or tampered)")
-    if keep_as and os.path.exists(dest):
+    if keep_as and file_info(dest):
         os.replace(dest, keep_as)
     os.replace(part, dest)
     try:
@@ -1009,14 +1106,15 @@ class Updater:
 
     def run(self, check_only: bool = False) -> Summary:
         s = Summary()
-        os.makedirs(self.folder, exist_ok=True)
+        if not folder_exists(self.folder):
+            os.makedirs(self.folder, exist_ok=True)
         subs = chosen_subfolders(self.cfg, self.entries)
         files = scan_all(self.folder, self.entries, subs)
         states = {name: load_state(os.path.join(self.folder, name)) for name in ("", *subs)}
         selected = self.selected_entries(files)
         platforms = set(self.cfg.get("platforms") or [current_platform()])
         wanted = os_folder(self.cfg)
-        if wanted and not os.path.isdir(wanted) and platforms & set(OS_PLATFORMS):
+        if wanted and not folder_exists(wanted) and platforms & set(OS_PLATFORMS):
             platforms -= set(OS_PLATFORMS)         # e.g. a drive that isn't connected: don't put images elsewhere
             s.failed.append(("Operating systems folder", f"{wanted} was not found, so its images were skipped"))
             self.emit("log", f"  ERROR: {wanted} was not found, so operating system images were skipped")
@@ -1087,7 +1185,7 @@ class Updater:
         chosen for its system; otherwise the main folder ("")."""
         def recorded(sub):
             name = states[sub].get(f"{e.id}:{t.key}", {}).get("filename")
-            return bool(name) and os.path.isfile(os.path.join(self.folder, sub, name))
+            return bool(name) and file_info(os.path.join(self.folder, sub, name)) is not None
         have = [sub for sub in states if recorded(sub)
                 or any(lf.sub == sub and lf.entry is e and lf.target is t for lf in files)]
         if have:
@@ -1105,7 +1203,7 @@ class Updater:
                 continue
             rec = state.pop(key)
             path = os.path.join(self.folder, sub, rec.get("filename", ""))
-            if self.cfg.get("delete_old", True) and rec.get("filename") and os.path.isfile(path):
+            if self.cfg.get("delete_old", True) and rec.get("filename") and file_info(path):
                 os.remove(path)
                 s.deleted.append(rec["filename"])
                 self.emit("log", f"Beta switched off: deleted {rec['filename']}")
@@ -1143,7 +1241,7 @@ class Updater:
             if rec and self.cfg.get("delete_old", True):
                 path = os.path.join(folder, rec.get("filename", ""))
                 if rec.get("filename") and rec["filename"] not in self._names(state, e.id, False) \
-                        and os.path.isfile(path):
+                        and file_info(path):
                     os.remove(path)
                     s.deleted.append(rec["filename"])
                     self.emit("log", f"  deleted outdated beta: {rec['filename']}")
@@ -1159,14 +1257,14 @@ class Updater:
             old = [lf for lf in files if lf.entry is e and lf.target is t and lf.name not in keep]
 
         def is_current(name):
-            path = os.path.join(folder, name)
-            return os.path.exists(path) and (
+            there = file_info(os.path.join(folder, name))
+            return there is not None and (
                 (rec.get("fingerprint") == res.fingerprint and rec.get("filename", name) == name)
                 # versioned filename already on disk -> same version
                 or bool(res.version and res.version in name
-                        and (not res.size or os.path.getsize(path) == res.size))
+                        and (not res.size or there.size == res.size))
                 # fixed filename (e.g. Chrome MSI) seen for the first time -> compare size
-                or bool(not rec and res.size and os.path.getsize(path) == res.size)
+                or bool(not rec and res.size and there.size == res.size)
             )
 
         current = is_current(res.filename)
@@ -1190,11 +1288,12 @@ class Updater:
             self.emit("file", res.filename)
             for end in (".part", ".part.json"):      # carry on with a download begun under the original name
                 begun = os.path.join(folder, original) + end
-                if os.path.isfile(begun) and not os.path.exists(dest + end):
+                if file_info(begun) and not file_info(dest + end):
                     os.replace(begun, dest + end)
             progress = lambda d, tot, spd: self.emit("progress", d, tot, spd)  # noqa: E731
-            if not self.cfg.get("delete_old", True) and os.path.exists(dest):
-                made = time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(dest)))
+            before = file_info(dest)
+            if not self.cfg.get("delete_old", True) and before:
+                made = time.strftime("%Y-%m-%d", time.localtime(before.mtime))
                 aside = older_name(folder, res.filename, rec.get("version") or made)
                 download(res, dest, self.controls, progress, os.path.join(folder, aside))
                 self.emit("log", f"  kept the previous copy as {aside}")
@@ -1215,7 +1314,7 @@ class Updater:
                     return m.group(0).lower() if m else None
                 old = [lf for lf in old if release(lf.plain) == release(original)]
             for lf in old:
-                if lf.name != res.filename and os.path.exists(lf.path):
+                if lf.name != res.filename and file_info(lf.path):
                     os.remove(lf.path)
                     s.deleted.append(lf.name)
                     self.emit("log", f"  deleted old version: {lf.name}")

@@ -401,7 +401,7 @@ class App(tk.Tk):
     def refresh_scan(self):
         self.save()
         folder = self.cfg["folder"]
-        exists = os.path.isdir(folder)
+        exists = core.folder_exists(folder)
         self.files = core.scan_all(folder, self.entries, self.chosen()) if exists else []
         self.subs = core.list_subfolders(folder, self.entries, with_size=False)
         self.present = {lf.entry.id for lf in self.files if lf.entry}
@@ -641,13 +641,13 @@ class App(tk.Tk):
 
     def open_folder(self):
         folder = self.folder_var.get()
-        if os.path.isdir(folder):
+        if core.folder_exists(folder):
             open_path(folder)
 
     def open_list(self):
         self.save()
         folder = self.cfg["folder"]
-        if not os.path.isdir(folder):
+        if not core.folder_exists(folder):
             messagebox.showinfo(core.APP_NAME, "The folder does not exist yet.")
             return
         open_path(write_inventory(folder, self.entries, self.chosen()))
@@ -1009,7 +1009,7 @@ class OlderWindow(tk.Toplevel):
         for name, why in failed:
             self.app.log(f"Not deleted: {name} ({why})")
         self.app.refresh_scan()
-        if deleted and os.path.exists(os.path.join(folder, core.LIST_BASENAME + ".html")):
+        if deleted and core.file_info(os.path.join(folder, core.LIST_BASENAME + ".html")):
             write_inventory(folder, self.app.entries, self.app.chosen())
         if failed:
             messagebox.showwarning("Older versions", "Some files were not deleted:\n\n"
