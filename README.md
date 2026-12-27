@@ -13,7 +13,7 @@ Choose your folder and press **Update**. The app:
 
 You choose which systems to download for: Windows, Mac, Linux or Raspberry Pi. It skips paid software, leaves your other folders alone, and tells you when a program only offers a web installer.
 
-It doesn't install anything on your computer. It only keeps the installer files ready for when you need them. Free for personal and other non-commercial use.
+It doesn't install anything on your computer. It only keeps the installer files ready for when you need them. Free and open source.
 
 ## How it works
 
@@ -158,6 +158,4 @@ pyinstaller --onefile --windowed --name LatestVersionSoftwareDownloader --add-da
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE). You can use, share and change this app for free for any non-commercial purpose, such as personal use, schools and charities. Commercial use is not allowed.
-
-The source code is public, but because of that limit this is "source available" rather than open source. The programs it downloads have their own licenses.
+MIT. See [LICENSE](LICENSE).

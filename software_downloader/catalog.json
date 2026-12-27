@@ -1741,8 +1741,7 @@
       "id": "thisapp",
       "name": "Latest Version Software Downloader (this app)",
       "category": "Utilities",
-      "license": "freeware",
-      "license_label": "No (source available, free for non-commercial use)",
+      "license": "open-source",
       "description": "Keeps this folder of offline installers up to date.",
       "note": "The app does not update itself.",
       "match": ["^LatestVersionSoftwareDownloader-.*", "^OfflineInstallerUpdater-.*"]
