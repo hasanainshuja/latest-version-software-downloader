@@ -21,7 +21,7 @@ Choose your folder, tick the systems you want, and press **Update**. The app fin
 - Runs on Windows, Mac (Apple Silicon) and Linux, on both Intel/AMD and ARM computers
 - Downloads for any mix of systems, whichever computer you use it on
 - Can keep Ubuntu, Linux Mint, Debian, Fedora, CachyOS and Raspberry Pi OS images up to date too
-- Can use a separate folder for each system, and works with network drives
+- Can use a separate folder for each system, and can update installers on a network drive ([keep the app itself on your computer](#using-a-network-drive))
 
 **Careful with your files**
 
@@ -99,6 +99,16 @@ python run.py
 ```
 
 (On Linux you may need Tk first: `sudo apt install python3-tk`.) The app uses only the Python standard library, so there's nothing to `pip install`.
+
+## Using a network drive?
+
+The app can update installers stored on a network drive or shared folder. For the best results:
+
+> **Warning:** Keep the app itself on your computer, not on the network drive. Network drives can disconnect for a moment, and the app may then fail to start or stop working. On Windows you may see an error such as "The directory name is invalid".
+
+1. Save the app in a folder on your computer.
+2. Open it there, and choose the network folder as your **software folder**.
+3. Keep the connection on until the update is finished. If it drops, reconnect and press **Update** again.
 
 ## Using it
 
