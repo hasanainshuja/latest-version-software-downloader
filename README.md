@@ -6,6 +6,12 @@ Do you keep a folder of setup files for your favorite programs? They go out of d
 
 Choose your folder, tick the systems you want, and press **Update**. The app finds the newest versions and downloads them for you. It doesn't install anything on your computer. It only keeps the installer files ready for when you need them.
 
+<img src="docs/main-window.png" alt="The main window, with installers that can be updated and ones that are up to date" width="800">
+
+After each check or update, you get a clear summary:
+
+<img src="docs/results.png" alt="The results window after a check" width="500">
+
 ## Features
 
 **Keeps your installers up to date**
