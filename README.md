@@ -4,16 +4,50 @@
 
 Do you keep a folder of setup files for your favorite programs? They go out of date quickly, and updating them by hand is slow. This app does it for you.
 
-Choose your folder and press **Update**. The app:
+Choose your folder, tick the systems you want, and press **Update**. The app finds the newest versions and downloads them for you. It doesn't install anything on your computer. It only keeps the installer files ready for when you need them.
 
-- recognizes the installers you already have
-- downloads the newest full versions from official sources
-- removes the old versions to save space, or keeps them if you prefer
-- makes a readable list of what each program is for
+## Features
 
-You choose which systems to download for: Windows, Mac, Linux or Raspberry Pi. It skips paid software, leaves your other folders alone, and tells you when a program only offers a web installer.
+**Keeps your installers up to date**
 
-It doesn't install anything on your computer. It only keeps the installer files ready for when you need them. Free and open source.
+- Recognizes the installers already in your folder, and more than 150 programs in total
+- Downloads the newest version of about 80 programs, including Firefox, Chrome, LibreOffice, GIMP, VLC, Python, FreeCAD, KiCad, OBS Studio, Signal and VirtualBox
+- Gets full offline installers, so you can install without internet
+- Prefers the installer for all users of a computer when there's a choice
+- Lets you check for updates first, without downloading anything
+
+**Works for every system**
+
+- Runs on Windows, Mac (Apple Silicon) and Linux, on both Intel/AMD and ARM computers
+- Downloads for any mix of systems, whichever computer you use it on
+- Can keep Ubuntu, Linux Mint, Debian, Fedora, CachyOS and Raspberry Pi OS images up to date too
+- Can use a separate folder for each system, and works with network drives
+
+**Careful with your files**
+
+- Downloads only from a fixed list of official sources, never from a web search
+- Checks downloads against the maker's SHA-256 checksum when one is available
+- Deletes an old version only after the new one has downloaded completely, or keeps it if you prefer
+- Never replaces a file with an older version
+- Never downloads, updates or deletes paid software
+- Leaves unknown files alone, and subfolders too unless you choose them
+
+**Easy to use**
+
+- Shows progress, speed and time left, with pause, resume and cancel
+- Continues an interrupted download where it stopped
+- Finds older versions you no longer need and lets you choose which to delete
+- Adds the program's name and version to unclear file names
+- Makes a readable list of what each program is for, which works offline
+- Shows which programs are open source, free or paid
+- Tells you when a program only offers a web installer
+- Uses stable versions by default, with beta versions available for some programs
+- Lets you sort and group the list, and add your own programs
+
+**Small and free**
+
+- One small file per system, with nothing to install
+- Free and open source under the MIT license
 
 ## How it works
 
