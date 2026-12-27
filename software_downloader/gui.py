@@ -189,12 +189,15 @@ class App(tk.Tk):
                 else:
                     w.pack_forget()
         # Very short window: the description goes too (the table matters more).
-        if (event.height / self.zoom >= 590) != bool(self.desc_label.winfo_manager()):
-            if self.desc_label.winfo_manager():
-                self.desc_label.pack_forget()
+        if (event.height / self.zoom >= 590) != bool(self.desc_box.winfo_manager()):
+            if self.desc_box.winfo_manager():
+                self.desc_box.pack_forget()
             else:
-                self.desc_label.pack(before=self._mid, side="bottom", fill="x", padx=self.px(14))
-        self.desc_label.configure(wraplength=max(self.px(200), event.width - self.px(36)))
+                self.desc_box.pack(before=self._mid, side="bottom", fill="x", padx=self.px(14))
+        # Not much room: the description becomes one short paragraph.
+        self.desc_large = event.height / self.zoom >= 740 and event.width / self.zoom >= 700
+        self.desc_label.configure(wraplength=max(self.px(200), event.width - self.px(36 + 220 * self.desc_large)))
+        self._show_description()
         # Narrow window: drop the least important columns first instead of cutting them off.
         w = event.width / self.zoom
         cols = ["keep", "name", "infolder", "status"]
@@ -284,8 +287,17 @@ class App(tk.Tk):
         self.tree.bind("<space>", lambda e: self._toggle(self.tree.focus()))
 
         self.desc_var = tk.StringVar(value="Select a program to see what it does.")
-        self.desc_label = ttk.Label(self, textvariable=self.desc_var, wraplength=self.px(900))
-        self.desc_label.pack(fill="x", padx=self.px(14))
+        # What the selected program is: its name, then one fact per line, with its systems beside them.
+        self.desc_box = ttk.Frame(self)
+        self.desc_box.columnconfigure(0, weight=1)
+        self.desc_name = ttk.Label(self.desc_box, font="TkHeadingFont")
+        self.desc_label = ttk.Label(self.desc_box, textvariable=self.desc_var, wraplength=self.px(900), justify="left")
+        self.desc_label.grid(row=1, column=0, sticky="nw")
+        self.desc_systems = ttk.Label(self.desc_box, justify="left")
+        self.desc_systems_title = ttk.Label(self.desc_box, text="Available for", font="TkHeadingFont")
+        # the same height for almost every program, so that the table doesn't jump while browsing
+        self.desc_space = ttk.Frame(self.desc_box, width=1)
+        self.desc_large, self.desc_entry = False, None
 
         actions = Flow(self, self.px(8))
         actions.pack(fill="x", **pad)
@@ -319,7 +331,7 @@ class App(tk.Tk):
 
         logf = ttk.Frame(self)
         logf.pack(fill="both", expand=False, **pad)
-        self.log_box = tk.Text(logf, height=6, wrap="word", state="disabled", font="TkTextFont",
+        self.log_box = tk.Text(logf, height=4, wrap="word", state="disabled", font="TkTextFont",
                                relief="flat", padx=self.px(6), pady=self.px(4))
         lsb = ttk.Scrollbar(logf, command=self.log_box.yview)
         self.log_box.configure(yscrollcommand=lsb.set)
@@ -327,13 +339,13 @@ class App(tk.Tk):
         self.log_box.pack(side="left", fill="both", expand=True)
         # Pack the controls from the bottom up and the table last, so that in a short window
         # the table gives up space and the buttons and progress bars always stay visible.
-        for w in (mid, self.desc_label, actions, prog, logf):
+        for w in (mid, actions, prog, logf):
             w.pack_forget()
         self.log_frame, self._log_pack = logf, dict(side="bottom", fill="x", **pad)
         logf.pack(**self._log_pack)
         prog.pack(side="bottom", fill="x", **pad)
         actions.pack(side="bottom", fill="x", **pad)
-        self.desc_label.pack(side="bottom", fill="x", padx=self.px(14))
+        self.desc_box.pack(side="bottom", fill="x", padx=self.px(14))
         mid.pack(fill="both", expand=True, **pad)
         self._prog, self._mid = prog, mid
         self._settings = [(plat, dict(fill="x", **pad)), (opts, dict(fill="x", **pad))]
@@ -610,6 +622,7 @@ class App(tk.Tk):
     def _on_select(self, _):
         self._update_beta_button()
         sel = self.tree.selection()
+        self.desc_entry = self.by_id.get(sel[0]) if sel else None
         if sel and sel[0].startswith("group:"):     # reached with the arrow keys
             self.desc_var.set("Click a column heading to group by it, again to reverse, "
                               "a third time for the standard order.")
@@ -621,18 +634,48 @@ class App(tk.Tk):
                               "The app does not know this file, so it never changes or deletes it. "
                               "Use 'Edit custom catalog' to add it.")
         elif sel:
-            e = self.by_id[sel[0]]
-            text = f"{e.name}: {e.description}   Open source: {e.open_source_text}."
-            if e.note:
-                text += f"   ⚠ {e.note}"
-            plats = sorted({core.PLATFORMS.get(p, p) for t in e.targets for p in t.platforms})
+            pass                                # shown below
+        self._show_description()
+
+    def _show_description(self):
+        """Fill the area below the table for the selected program."""
+        e, large = self.desc_entry, self.desc_large
+        parts = (self.desc_name, self.desc_systems_title, self.desc_systems)
+        if large:
+            line = tkfont.nametofont("TkDefaultFont").metrics("linespace")
+            self.desc_space.configure(height=6 * line)
+            self.desc_space.grid(row=0, column=2, rowspan=2, sticky="ns")
+        else:
+            self.desc_space.grid_remove()
+        if not e or not large:
+            for w in parts:
+                w.grid_remove()
+        if not e:
+            return
+        plats = {p for t in e.targets for p in t.platforms}
+        plats = [label for p, label in core.PLATFORMS.items() if p in plats]
+        facts = [f"Open source: {e.open_source_text}"]
+        if self.statuses.get(e.id):
+            facts.append(f"Status: {self.statuses[e.id]}")
+        if e.has_beta:
+            facts.append("Beta: available (button below)")
+        if e.note:
+            facts.append(f"Note: {e.note}")
+        if not large:
             if plats:
-                text += f"   Available for: {', '.join(plats)}."
-            if e.has_beta:
-                text += "   A beta version is available (button below)."
-            if self.statuses.get(e.id):
-                text += f"   Status: {self.statuses[e.id]}."
-            self.desc_var.set(text)
+                facts.append(f"Available for: {', '.join(plats)}")
+            self.desc_var.set(f"{e.name}: {e.description}   " + "   ".join(f.rstrip(".") + "." for f in facts))
+            return
+        self.desc_name.configure(text=e.name)
+        self.desc_name.grid(row=0, column=0, sticky="w")
+        self.desc_var.set("\n".join([e.description] + [f"\u2022  {f}" for f in facts]))
+        if plats:
+            self.desc_systems.configure(text="\n".join(f"\u2022  {p}" for p in plats))
+            self.desc_systems_title.grid(row=0, column=1, sticky="w", padx=(self.px(20), 0))
+            self.desc_systems.grid(row=1, column=1, sticky="nw", padx=(self.px(20), 0))
+        else:
+            self.desc_systems_title.grid_remove()
+            self.desc_systems.grid_remove()
 
     def browse(self):
         d = filedialog.askdirectory(initialdir=self.folder_var.get() or os.path.expanduser("~"))
@@ -736,6 +779,8 @@ class App(tk.Tk):
         elif kind == "status":
             eid, text = args
             self.statuses[eid] = text
+            if self.desc_entry and self.desc_entry.id == eid:
+                self._show_description()
             if self.tree.exists(eid):
                 self.tree.set(eid, "status", text)
                 self._regroup("status")
