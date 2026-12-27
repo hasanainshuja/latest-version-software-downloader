@@ -49,6 +49,7 @@ After each check or update, you get a clear summary:
 - Tells you when a program only offers a web installer
 - Uses stable versions by default, with beta versions available for some programs
 - Lets you sort and group the list, and add your own programs
+- Comes with a [help guide](HELP.md) that explains every option
 
 **Small and free**
 
@@ -118,6 +119,8 @@ The app can update installers stored on a network drive or shared folder. For th
 
 ## Using it
 
+For an explanation of every box, button and column, see the **[Help guide](HELP.md)**.
+
 1. Choose your **software folder** (it's created if it doesn't exist).
 2. Tick the **platforms** you want installers for. You can keep Windows, Mac and Linux installers in the same folder.
 3. The table shows what is **in your folder**, including files the app doesn't recognise and subfolders (both are left alone). Switch to **All programs I can add** to tick more. Programs already in the folder are ticked automatically. Only the ticked platforms are checked and downloaded: files for other platforms stay in the folder as they are, shown greyed out as "Skipped (other system)". **Click a column heading** to organise the table by it: Keep, Status, Category, Open source and Beta put the programs in titled groups, Software and File in folder sort A-Z. Click again to reverse, and a third time for the standard order. The choice is remembered.
@@ -166,7 +169,7 @@ Press **Edit custom catalog**. That opens `catalog.custom.json` in your settings
 
 | Field | Meaning |
 | --- | --- |
-| `platforms` | Any of `windows-x64`, `windows-arm64`, `macos-arm64`, `linux-x64`, `linux-arm64`, and for whole operating systems `os-x64`, `os-arm64`, `raspberry-pi` |
+| `platforms` | Any of `windows-x64`, `windows-arm64`, `macos-arm64`, `linux-x64`, `linux-arm64`, and for whole operating systems `os-x64`, `os-arm64` |
 | `type: github` | Latest non-prerelease release of `repo`; picks the asset matching `asset` and verifies its SHA-256 |
 | `type: direct` | A vendor URL that always redirects to the newest file; `file` matches the downloaded file name |
 | `type: html-index` | A vendor download directory page; picks the highest version matching `asset` |

@@ -352,7 +352,7 @@
       "description": "Operating system image for Raspberry Pi, with desktop and recommended software. Write it to an SD card with Raspberry Pi Imager. Large download (over 3 GB).",
       "homepage": "https://www.raspberrypi.com/software/operating-systems/",
       "targets": [
-        {"platforms": ["raspberry-pi"], "type": "direct", "url": "https://downloads.raspberrypi.com/raspios_full_arm64_latest", "file": "^\\d{4}-\\d{2}-\\d{2}-raspios-\\w+-arm64-full\\.img\\.xz$", "version": "\\d{4}-\\d{2}-\\d{2}", "sha256_url": "https://downloads.raspberrypi.com/raspios_full_arm64_latest.sha256"}
+        {"platforms": ["os-arm64"], "type": "direct", "url": "https://downloads.raspberrypi.com/raspios_full_arm64_latest", "file": "^\\d{4}-\\d{2}-\\d{2}-raspios-\\w+-arm64-full\\.img\\.xz$", "version": "\\d{4}-\\d{2}-\\d{2}", "sha256_url": "https://downloads.raspberrypi.com/raspios_full_arm64_latest.sha256"}
       ]
     },
     {

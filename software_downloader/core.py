@@ -37,9 +37,14 @@ PLATFORMS = {
     "linux-arm64": "Linux ARM64",
     "os-x64": "Linux OS images x64",
     "os-arm64": "Linux OS images ARM64",
-    "raspberry-pi": "Raspberry Pi image",
 }
-OS_PLATFORMS = ("os-x64", "os-arm64", "raspberry-pi")       # whole operating systems, not programs
+OS_PLATFORMS = ("os-x64", "os-arm64")       # whole operating systems, not programs
+
+
+def current_systems(systems: list) -> list:
+    """Raspberry Pi images had a system of their own at first; now they belong to the ARM64 images."""
+    return list(dict.fromkeys("os-arm64" if p == "raspberry-pi" else p for p in systems))
+
 
 # Files the scanner should never treat as software.
 IGNORED_SUFFIXES = (".part", ".part.json", ".tmp", ".crdownload")
@@ -125,6 +130,10 @@ def load_config() -> dict:
             cfg.update(json.load(f))
     except (OSError, ValueError):
         pass
+    if isinstance(cfg["platforms"], list):
+        cfg["platforms"] = current_systems(cfg["platforms"])
+    if isinstance(cfg["subfolders"], dict):
+        cfg["subfolders"] = {n: current_systems(s) if isinstance(s, list) else s for n, s in cfg["subfolders"].items()}
     return cfg
 
 
@@ -240,7 +249,7 @@ def _entry_from_dict(d: dict) -> Entry:
         local_rx = t.get("file") or t.get("asset")
         if not local_rx:
             raise ValueError(f"{d['id']}: each target needs 'asset' or 'file'")
-        targets.append(Target(list(t["platforms"]), t, _compile(local_rx),
+        targets.append(Target(current_systems(t["platforms"]), t, _compile(local_rx),
                               older=_compile(t["older"]) if t.get("older") else None))
         if "beta" in t:
             # The beta build: same source as stable, with any fields the "beta" object overrides.
@@ -248,7 +257,7 @@ def _entry_from_dict(d: dict) -> Entry:
             spec.update(t["beta"] or {})
             spec["_stable_asset"] = t.get("asset", "")
             brx = spec.get("file") or spec.get("asset")
-            betas.append(Target(list(t["platforms"]), spec, _compile(brx), "beta"))
+            betas.append(Target(current_systems(t["platforms"]), spec, _compile(brx), "beta"))
     return Entry(
         id=d["id"], name=d["name"], description=d.get("description", ""),
         category=d.get("category", ""), homepage=d.get("homepage", ""),
@@ -502,7 +511,7 @@ def guess_systems(name: str) -> list:
     arm = bool(words & {"arm", "arm64", "aarch64", "snapdragon"})
     x64 = bool(words & {"x64", "x86", "amd64", "intel"})
     if words & {"raspberry", "raspberrypi", "raspios", "rpi"}:
-        return ["raspberry-pi"]
+        return ["os-arm64"]
     if words & {"iso", "isos"} or {"operating", "systems"} <= words or {"operating", "system"} <= words:
         return list(OS_PLATFORMS)
     if words & {"mac", "macos", "macosx", "osx", "macs", "apple"}:
@@ -561,7 +570,9 @@ def load_state(folder: str) -> dict:
     except (OSError, ValueError):
         return {}
     # In the earliest builds, Mac installers that run on every Mac were recorded for Intel Macs as well.
-    return {k.replace("macos-x64,macos-arm64", "macos-arm64"): v for k, v in state.items()}
+    # Raspberry Pi images were recorded as a system of their own.
+    return {k.replace("macos-x64,macos-arm64", "macos-arm64").replace("raspberry-pi", "os-arm64"): v
+            for k, v in state.items()}
 
 
 def save_state(folder: str, state: dict) -> None:
