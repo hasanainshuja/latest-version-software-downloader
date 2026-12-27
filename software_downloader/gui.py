@@ -132,6 +132,7 @@ class App(tk.Tk):
         self.entries, warnings = core.load_catalog()
         self.by_id = {e.id: e for e in self.entries}
         self.q: queue.Queue = queue.Queue()
+        self.results = None          # the window with the last run's results
         self.worker: threading.Thread | None = None
         self.controls = core.Controls()
         self.present: set = set()
@@ -776,41 +777,37 @@ class App(tk.Tk):
 
     def _finish(self, s: core.Summary, check_only: bool):
         self.refresh_scan()
-        lines = []
+        sections = []           # (heading, explanation, names), most important first
         if check_only:
-            lines.append(f"Updates available: {len(s.available)}")
-            lines += [f"   • {lbl}: {v}" for lbl, v in s.available]
-            lines.append(f"Already up to date: {len(s.up_to_date)}")
+            sections.append((f"Updates available: {len(s.available)}", "", [f"{lbl}: {v}" for lbl, v in s.available]))
         else:
-            lines.append(f"Downloaded: {len(s.downloaded)}")
-            lines += [f"   • {f}" for _, f in s.downloaded]
-            lines.append(f"Already up to date: {len(s.up_to_date)}")
-            lines.append(f"Old versions deleted: {len(s.deleted)}")
+            sections.append((f"Downloaded: {len(s.downloaded)}", "", [f for _, f in s.downloaded]))
+        if s.cancelled:
+            sections.append(("Run was cancelled", "", []))
+        if s.failed:
+            sections.append((f"Failed: {len(s.failed)}", "", [f"{lbl}: {msg}" for lbl, msg in s.failed]))
+        sections.append((f"Already up to date: {len(s.up_to_date)}", "", []))
+        if not check_only:
+            sections.append((f"Old versions deleted: {len(s.deleted)}", "", list(s.deleted)))
         if s.no_beta:
-            lines.append(f"No beta newer than stable right now: {len(s.no_beta)}")
+            sections.append((f"No beta newer than stable right now: {len(s.no_beta)}", "", []))
         if s.other_system:
             ticked = ", ".join(core.PLATFORMS[p] for p in self.cfg["platforms"] if p in core.PLATFORMS)
-            lines.append(f"Skipped, nothing for {ticked}: {', '.join(e.name for e in s.other_system)}")
-        if s.paid:
-            lines.append(f"Paid software left alone: {', '.join(e.name for e, _ in s.paid)}")
-        if s.skipped_folders:
-            lines.append(f"Subfolders left untouched: {', '.join(s.skipped_folders)}")
-        if s.failed:
-            lines.append(f"Failed: {len(s.failed)}")
-            lines += [f"   • {lbl}: {msg}" for lbl, msg in s.failed]
-        if s.cancelled:
-            lines.append("Run was cancelled.")
-        self.log("---- " + " | ".join(l for l in lines if not l.startswith("   ")))
-        messagebox.showinfo(core.APP_NAME, "\n".join(lines))
+            sections.append((f"Skipped, nothing for {ticked}: {len(s.other_system)}", "", [e.name for e in s.other_system]))
         if s.web_only:
-            msg = ["These programs only offer a web (stub) installer that needs internet while installing. "
-                   "No full offline package exists, so they were skipped:\n"]
-            for e, files in s.web_only:
-                msg.append(f"• {e.name}" + (f" ({', '.join(files)})" if files else ""))
-                if e.note:
-                    msg.append(f"    {e.note}")
+            sections.append((f"Skipped, web installer only: {len(s.web_only)}",
+                             "New versions need internet while installing, so these files are left as they are.",
+                             [e.name + (f" ({', '.join(files)})" if files else "") for e, files in s.web_only]))
+        if s.paid:
+            sections.append((f"Paid software left alone: {len(s.paid)}", "", [e.name for e, _ in s.paid]))
+        if s.skipped_folders:
+            sections.append((f"Subfolders left untouched: {len(s.skipped_folders)}", "", list(s.skipped_folders)))
+        self.log("---- " + " | ".join(heading for heading, _, _ in sections))
+        if s.web_only:
             self.log("Web-installer-only (skipped): " + ", ".join(e.name for e, _ in s.web_only))
-            messagebox.showwarning("Web installers only", "\n".join(msg))
+        if self.results and self.results.winfo_exists():
+            self.results.destroy()
+        self.results = ResultWindow(self, "Check finished" if check_only else "Update finished", sections)
 
     def _on_close(self):
         if self.worker and self.worker.is_alive():
@@ -820,6 +817,55 @@ class App(tk.Tk):
             self.controls.cancel()
         self.save()
         self.destroy()
+
+
+class ResultWindow(tk.Toplevel):
+    """What a check or an update did: a heading for each group, with one name per line below it."""
+
+    def __init__(self, app: App, title: str, sections: list):
+        super().__init__(app)
+        px = app.px
+        self.title(title)
+        self.transient(app)
+        base = tkfont.nametofont("TkDefaultFont")
+        self.bold = base.copy()             # kept here, or Tk forgets it
+        self.bold.configure(weight="bold")
+        indent = px(16) + base.measure("\u2022  ")
+        # wide enough for the longest line, so that every name stays on one line
+        longest = max([self.bold.measure(h) for h, _, _ in sections]
+                      + [px(16) + base.measure(note) for _, note, _ in sections]
+                      + [indent + base.measure(n) for _, _, names in sections for n in names])
+        width = min(max(px(420), longest + px(80)), int(self.winfo_screenwidth() * 0.95))
+        height = min(px(560), int(self.winfo_screenheight() * 0.8))
+        x = max(0, min(app.winfo_rootx() + px(40), self.winfo_screenwidth() - width - px(20)))
+        self.geometry(f"{width}x{height}+{x}+{max(0, app.winfo_rooty() + px(40))}")
+        self.minsize(min(px(320), width), min(px(220), height))
+        ok = ttk.Button(self, text="OK", command=self.destroy)
+        ok.pack(side="bottom", anchor="e", padx=px(12), pady=px(10))
+        mid = ttk.Frame(self)
+        mid.pack(fill="both", expand=True, padx=px(12), pady=(px(12), 0))
+        # long names continue under themselves, not under the bullet
+        self.text = tk.Text(mid, wrap="word", font="TkDefaultFont", relief="flat", height=4, width=20,
+                            padx=px(10), pady=px(6), cursor="arrow")
+        sb = ttk.Scrollbar(mid, orient="vertical", command=self.text.yview)
+        self.text.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        self.text.pack(side="left", fill="both", expand=True)
+        self.text.tag_configure("heading", font=self.bold, spacing1=px(8), spacing3=px(2))
+        self.text.tag_configure("note", lmargin1=px(16), lmargin2=px(16), spacing3=px(2))
+        self.text.tag_configure("name", lmargin1=px(16), lmargin2=indent, spacing1=px(1), spacing3=px(1))
+        for heading, note, names in sections:
+            self.text.insert("end", heading + "\n", "heading")
+            if note:
+                self.text.insert("end", note + "\n", "note")
+            for name in names:
+                self.text.insert("end", f"\u2022  {name}\n", "name")
+        self.text.delete("end-1c")
+        self.text.configure(state="disabled")
+        for key in ("<Escape>", "<Return>"):
+            self.bind(key, lambda _: self.destroy())
+        self.bell()
+        ok.focus_set()
 
 
 class SubfolderWindow(tk.Toplevel):
