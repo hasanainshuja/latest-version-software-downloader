@@ -232,7 +232,7 @@ class App(tk.Tk):
 
         plat = ttk.LabelFrame(self, text="Download installers for")
         plat.pack(fill="x", **pad)
-        flow = Flow(plat, self.px(14))
+        flow = Flow(plat, self.px(8))
         flow.pack(fill="x", padx=self.px(6), pady=self.px(4))
         self.plat_vars = {}
         for key, label in core.PLATFORMS.items():
@@ -949,8 +949,8 @@ class SubfolderWindow(tk.Toplevel):
         mid = ttk.Frame(self)
         mid.pack(fill="both", expand=True, padx=px(12))
         short = {"macos-arm64": "Mac Apple", "windows-arm64": "Win ARM64",
-                 "windows-x64": "Win x64", "raspberry-pi": "Pi image", "os-x64": "OS x64",
-                 "os-arm64": "OS ARM64"}
+                 "windows-x64": "Win x64", "raspberry-pi": "Pi image", "os-x64": "Linux OS x64",
+                 "os-arm64": "Linux OS ARM"}
         self.tree = ttk.Treeview(mid, columns=("name", *core.PLATFORMS), show="headings", height=4, selectmode="browse")
         self.tree.heading("name", text="Subfolder")
         self.tree.column("name", width=px(200), minwidth=px(120))
@@ -1001,7 +1001,7 @@ class SubfolderWindow(tk.Toplevel):
                 app.plat_vars[p].set(True)
                 app.log(f"Also ticked {core.PLATFORMS[p]}, because one of your folders is for it.")
         if app.cfg["os_folder"] and not any(app.plat_vars[p].get() for p in core.OS_PLATFORMS):
-            app.log("To download operating systems, tick 'OS images' above, then choose them under "
+            app.log("To download operating systems, tick 'Linux OS images' above, then choose them under "
                     "'All programs I can add'.")
 
 

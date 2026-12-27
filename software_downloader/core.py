@@ -35,8 +35,8 @@ PLATFORMS = {
     "macos-arm64": "macOS Apple Silicon",
     "linux-x64": "Linux x64",
     "linux-arm64": "Linux ARM64",
-    "os-x64": "OS images x64",
-    "os-arm64": "OS images ARM64",
+    "os-x64": "Linux OS images x64",
+    "os-arm64": "Linux OS images ARM64",
     "raspberry-pi": "Raspberry Pi image",
 }
 OS_PLATFORMS = ("os-x64", "os-arm64", "raspberry-pi")       # whole operating systems, not programs
