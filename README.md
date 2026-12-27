@@ -13,7 +13,7 @@ Choose your folder and press **Update**. The app:
 
 You choose which systems to download for: Windows, Mac, Linux or Raspberry Pi. It skips paid software, leaves your other folders alone, and tells you when a program only offers a web installer.
 
-It doesn't install anything on your computer. It only keeps the installer files ready for when you need them. Free and open source.
+It doesn't install anything on your computer. It only keeps the installer files ready for when you need them. Free for personal and other non-commercial use.
 
 ## How it works
 
@@ -23,7 +23,7 @@ When you press **Update**, the app:
 2. Looks up the latest version from the **official source** for each program: the vendor's own "latest" link, or the project's official GitHub releases.
 3. Downloads the **full offline package**, for any mix of Windows / macOS / Linux on x64 and ARM64. Where there's a choice it uses the all-users installer (MSI or system installer).
 4. Puts the **program's name** in front of file names that don't say what they are: `imager_2.1.0.exe` is saved as `Raspberry Pi Imager - imager_2.1.0.exe`. A missing **version number** is added too: `googlechrome.dmg` becomes `googlechrome-159.0.8154.113.dmg`. Files you already have keep their names.
-5. Checks each download's **SHA-256** when the source publishes one (every GitHub asset, and VideoLAN).
+5. Checks each download's **SHA-256** when the source publishes one the app can use, as most GitHub projects and many vendors do.
 6. **Deletes the old version** once the new one has downloaded and verified. Tick **Keep older versions** to keep it instead.
 7. Writes **`SOFTWARE_LIST.html`** and **`SOFTWARE_LIST.md`** into the folder. Both list every installer with a plain-English description of what it is, its version, platform, size and silent-install hint, and both work offline.
 8. **Warns about web-only installers** (Steam, Spotify, Office, Creative Cloud, Battle.net, EA app...). It skips them and lists them at the end, because a stub like `SteamSetup.exe` won't work without internet.
@@ -158,4 +158,6 @@ pyinstaller --onefile --windowed --name LatestVersionSoftwareDownloader --add-da
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+[PolyForm Noncommercial 1.0.0](LICENSE). You can use, share and change this app for free for any non-commercial purpose, such as personal use, schools and charities. Commercial use is not allowed.
+
+The source code is public, but because of that limit this is "source available" rather than open source. The programs it downloads have their own licenses.
