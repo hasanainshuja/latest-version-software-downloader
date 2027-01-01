@@ -200,6 +200,10 @@ Only add sources you trust: the vendor's own site or the project's official GitH
 * Old versions are only deleted **after** the new file has fully downloaded and passed verification.
 * The GitHub API allows 60 lookups an hour without a login. Its answers are remembered for an hour, so checking first and updating afterwards counts once. If you track a lot of software, add a free GitHub token (no permissions needed) in the app.
 
+## Version history
+
+See the **[archive](archive/README.md)** for copies of earlier versions and what changed in each one.
+
 ## Building it yourself
 
 ```

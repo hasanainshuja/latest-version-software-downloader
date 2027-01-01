@@ -1,0 +1,1750 @@
+{
+  "_help": "Built-in catalog. Each target: platforms + a source. Source types: github (repo + asset regex, SHA-256 verified from GitHub), direct (vendor 'latest' URL + file regex), html-index (vendor download directory + asset regex). 'file'/'asset' regexes also identify older local copies to delete. 'rename' avoids name clashes ({stem}{ext}{version}). offline:false marks web-installer-only software.",
+  "software": [
+    {
+      "id": "7zip", "name": "7-Zip", "category": "Utilities", "license": "open-source",
+      "description": "File archiver: opens and creates .zip, .7z, .rar, .tar and many other compressed formats.",
+      "homepage": "https://www.7-zip.org", "install": "Windows silent install: 7z*.exe /S",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-x64\\.exe$"},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-arm64\\.exe$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-mac\\.tar\\.xz$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-linux-x64\\.tar\\.xz$"},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-linux-arm64\\.tar\\.xz$"}
+      ]
+    },
+    {
+      "id": "firefox", "names": ["Firefox"], "name": "Mozilla Firefox", "category": "Web browsers", "license": "open-source",
+      "description": "Open-source web browser from Mozilla. These are the full offline installers, not the small web stub.",
+      "homepage": "https://www.mozilla.org/firefox/", "install": "Windows silent install: \"Firefox Setup x.exe\" /S",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=en-US", "file": "^Firefox Setup [\\d.]+\\.exe$", "beta": {"url": "https://download.mozilla.org/?product=firefox-beta-latest-ssl&os=win64&lang=en-US", "rename": "{stem} (beta){ext}", "file": "^Firefox Setup [\\d.]+(b\\d+)? \\(beta\\)\\.exe$"}},
+        {"platforms": ["windows-arm64"], "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=win64-aarch64&lang=en-US", "rename": "{stem} ARM64{ext}", "file": "^Firefox Setup [\\d.]+ ARM64\\.exe$", "beta": {"url": "https://download.mozilla.org/?product=firefox-beta-latest-ssl&os=win64-aarch64&lang=en-US", "rename": "{stem} ARM64 (beta){ext}", "file": "^Firefox Setup [\\d.]+(b\\d+)? ARM64 \\(beta\\)\\.exe$"}},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=osx&lang=en-US", "file": "^Firefox [\\d.]+\\.dmg$", "beta": {"url": "https://download.mozilla.org/?product=firefox-beta-latest-ssl&os=osx&lang=en-US", "rename": "{stem} (beta){ext}", "file": "^Firefox [\\d.]+(b\\d+)? \\(beta\\)\\.dmg$"}},
+        {"platforms": ["linux-x64"], "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64&lang=en-US", "file": "^firefox-[\\d.]+\\.tar\\.(xz|bz2)$", "beta": {"url": "https://download.mozilla.org/?product=firefox-beta-latest-ssl&os=linux64&lang=en-US", "rename": "{stem}-beta{ext}", "file": "^firefox-[\\d.]+(b\\d+)?-beta\\.tar\\.(xz|bz2)$"}},
+        {"platforms": ["linux-arm64"], "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64-aarch64&lang=en-US", "rename": "{stem}-arm64{ext}", "file": "^firefox-[\\d.]+-arm64\\.tar\\.(xz|bz2)$", "beta": {"url": "https://download.mozilla.org/?product=firefox-beta-latest-ssl&os=linux64-aarch64&lang=en-US", "rename": "{stem}-arm64-beta{ext}", "file": "^firefox-[\\d.]+(b\\d+)?-arm64-beta\\.tar\\.(xz|bz2)$"}}
+      ]
+    },
+    {
+      "id": "thunderbird", "names": ["Thunderbird"], "name": "Mozilla Thunderbird", "category": "Email", "license": "open-source",
+      "description": "Free desktop email, calendar and contacts client from Mozilla.",
+      "homepage": "https://www.thunderbird.net",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://download.mozilla.org/?product=thunderbird-latest-SSL&os=win64&lang=en-US", "file": "^Thunderbird Setup [\\d.]+\\.exe$", "beta": {"url": "https://download.mozilla.org/?product=thunderbird-beta-latest-SSL&os=win64&lang=en-US", "rename": "{stem} (beta){ext}", "file": "^Thunderbird Setup [\\d.]+(b\\d+)? \\(beta\\)\\.exe$"}},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://download.mozilla.org/?product=thunderbird-latest-SSL&os=osx&lang=en-US", "file": "^Thunderbird [\\d.]+\\.dmg$", "beta": {"url": "https://download.mozilla.org/?product=thunderbird-beta-latest-SSL&os=osx&lang=en-US", "rename": "{stem} (beta){ext}", "file": "^Thunderbird [\\d.]+(b\\d+)? \\(beta\\)\\.dmg$"}},
+        {"platforms": ["linux-x64"], "type": "direct", "url": "https://download.mozilla.org/?product=thunderbird-latest-SSL&os=linux64&lang=en-US", "file": "^thunderbird-[\\d.]+\\.tar\\.(xz|bz2)$", "beta": {"url": "https://download.mozilla.org/?product=thunderbird-beta-latest-SSL&os=linux64&lang=en-US", "rename": "{stem}-beta{ext}", "file": "^thunderbird-[\\d.]+(b\\d+)?-beta\\.tar\\.(xz|bz2)$"}}
+      ]
+    },
+    {
+      "id": "chrome", "name": "Google Chrome", "category": "Web browsers", "license": "freeware",
+      "description": "Google's web browser. Windows uses the Enterprise offline MSI, which installs for all users.",
+      "homepage": "https://chromeenterprise.google/browser/download/", "install": "Windows silent install: msiexec /i googlechromestandaloneenterprise*.msi /qn",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi", "file": "^googlechromestandaloneenterprise64\\.msi$", "version_url": "https://versionhistory.googleapis.com/v1/chrome/platforms/win64/channels/stable/versions/all/releases?filter=endtime=none&order_by=fraction%20desc&pageSize=1", "beta": {"url": "https://dl.google.com/dl/chrome/install/beta/googlechromebetastandaloneenterprise64.msi", "file": "^googlechromebetastandaloneenterprise64\\.msi$", "version_url": "https://versionhistory.googleapis.com/v1/chrome/platforms/win64/channels/beta/versions/all/releases?filter=endtime=none&order_by=fraction%20desc&pageSize=1"}},
+        {"platforms": ["windows-arm64"], "type": "direct", "url": "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise_arm64.msi", "file": "^googlechromestandaloneenterprise_arm64\\.msi$", "version_url": "https://versionhistory.googleapis.com/v1/chrome/platforms/win_arm64/channels/stable/versions/all/releases?filter=endtime=none&order_by=fraction%20desc&pageSize=1"},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://dl.google.com/chrome/mac/universal/stable/GGRO/googlechrome.dmg", "file": "^googlechrome\\.dmg$", "version_url": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions/all/releases?filter=endtime=none&order_by=fraction%20desc&pageSize=1", "beta": {"url": "https://dl.google.com/chrome/mac/universal/beta/googlechromebeta.dmg", "file": "^googlechromebeta\\.dmg$", "version_url": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/beta/versions/all/releases?filter=endtime=none&order_by=fraction%20desc&pageSize=1"}},
+        {"platforms": ["linux-x64"], "type": "direct", "url": "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb", "file": "^google-chrome-stable_current_amd64\\.deb$", "version_url": "https://versionhistory.googleapis.com/v1/chrome/platforms/linux/channels/stable/versions/all/releases?filter=endtime=none&order_by=fraction%20desc&pageSize=1", "beta": {"url": "https://dl.google.com/linux/direct/google-chrome-beta_current_amd64.deb", "file": "^google-chrome-beta_current_amd64\\.deb$", "version_url": "https://versionhistory.googleapis.com/v1/chrome/platforms/linux/channels/beta/versions/all/releases?filter=endtime=none&order_by=fraction%20desc&pageSize=1"}}
+      ]
+    },
+    {
+      "id": "brave", "name": "Brave Browser", "category": "Web browsers", "license": "open-source",
+      "description": "Privacy-focused Chromium-based web browser with a built-in ad blocker. Uses the standalone (offline) installer.",
+      "homepage": "https://brave.com",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "brave/brave-browser", "asset": "^BraveBrowserStandaloneSetup\\.exe$", "beta": {"asset": "^BraveBrowserStandaloneBetaSetup\\.exe$"}},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "brave/brave-browser", "asset": "^BraveBrowserStandaloneSetupArm64\\.exe$", "beta": {"asset": "^BraveBrowserStandaloneBetaSetupArm64\\.exe$"}},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "brave/brave-browser", "asset": "^Brave-Browser-universal\\.dmg$", "older": "^Brave-Browser\\.dmg$", "beta": {"asset": "^Brave-Browser-Beta-universal\\.dmg$"}},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "brave/brave-browser", "asset": "^brave-browser_[\\d.]+_amd64\\.deb$", "beta": {"asset": "^brave-browser-beta_[\\d.]+_amd64\\.deb$"}},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "brave/brave-browser", "asset": "^brave-browser_[\\d.]+_arm64\\.deb$", "beta": {"asset": "^brave-browser-beta_[\\d.]+_arm64\\.deb$"}}
+      ]
+    },
+    {
+      "id": "vscode", "names": ["VSCode"], "name": "Visual Studio Code", "category": "Development", "license": "freeware", "license_label": "No (free; built from open-source Code-OSS)",
+      "description": "Microsoft's free code editor. Windows uses the System installer (all users).",
+      "homepage": "https://code.visualstudio.com", "install": "Windows silent install: VSCodeSetup-*.exe /VERYSILENT /MERGETASKS=!runcode",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://update.code.visualstudio.com/latest/win32-x64/stable", "file": "^VSCode(User)?Setup-x64-[\\d.]+\\.exe$", "beta": {"url": "https://update.code.visualstudio.com/latest/win32-x64/insider", "file": "^VSCodeSetup-x64-[\\d.]+-insider\\.exe$"}},
+        {"platforms": ["windows-arm64"], "type": "direct", "url": "https://update.code.visualstudio.com/latest/win32-arm64/stable", "file": "^VSCode(User)?Setup-arm64-[\\d.]+\\.exe$", "beta": {"url": "https://update.code.visualstudio.com/latest/win32-arm64/insider", "file": "^VSCodeSetup-arm64-[\\d.]+-insider\\.exe$"}},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://update.code.visualstudio.com/latest/darwin-universal/stable", "file": "^VSCode-darwin-universal\\.zip$", "version_url": "https://update.code.visualstudio.com/api/update/darwin-universal/stable/latest", "beta": {"url": "https://update.code.visualstudio.com/latest/darwin-universal/insider", "rename": "{stem}-insider{ext}", "file": "^VSCode-darwin-universal-insider\\.zip$", "version_url": "https://update.code.visualstudio.com/api/update/darwin-universal/insider/latest"}},
+        {"platforms": ["linux-x64"], "type": "direct", "url": "https://update.code.visualstudio.com/latest/linux-deb-x64/stable", "file": "^code_[\\d.]+-\\d+_amd64\\.deb$", "beta": {"url": "https://update.code.visualstudio.com/latest/linux-deb-x64/insider", "file": "^code-insiders_[\\d.]+-\\d+_amd64\\.deb$"}},
+        {"platforms": ["linux-arm64"], "type": "direct", "url": "https://update.code.visualstudio.com/latest/linux-deb-arm64/stable", "file": "^code_[\\d.]+-\\d+_arm64\\.deb$", "beta": {"url": "https://update.code.visualstudio.com/latest/linux-deb-arm64/insider", "file": "^code-insiders_[\\d.]+-\\d+_arm64\\.deb$"}}
+      ]
+    },
+    {
+      "id": "git", "names": ["Git-"], "name": "Git for Windows", "category": "Development", "license": "open-source",
+      "description": "Git version control for Windows, including Git Bash and Git GUI.",
+      "homepage": "https://gitforwindows.org", "install": "Silent install: Git-*.exe /VERYSILENT /NORESTART",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "git-for-windows/git", "asset": "^Git-[\\d.]+-64-bit\\.exe$", "beta": {"asset": "^Git-[\\d.]+-rc\\d+-64-bit\\.exe$"}},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "git-for-windows/git", "asset": "^Git-[\\d.]+-arm64\\.exe$", "beta": {"asset": "^Git-[\\d.]+-rc\\d+-arm64\\.exe$"}}
+      ]
+    },
+    {
+      "id": "notepadpp", "name": "Notepad++", "category": "Development", "license": "open-source",
+      "description": "Lightweight text and source-code editor for Windows with tabs and syntax highlighting.",
+      "homepage": "https://notepad-plus-plus.org", "install": "Silent install: npp.*.Installer.*.exe /S",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "notepad-plus-plus/notepad-plus-plus", "asset": "^npp\\.[\\d.]+\\.Installer\\.x64\\.exe$"},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "notepad-plus-plus/notepad-plus-plus", "asset": "^npp\\.[\\d.]+\\.Installer\\.arm64\\.exe$"}
+      ]
+    },
+    {
+      "id": "keepassxc", "name": "KeePassXC", "category": "Security", "license": "open-source",
+      "description": "Offline password manager that stores your passwords in an encrypted local database.",
+      "homepage": "https://keepassxc.org", "install": "Windows silent install: msiexec /i KeePassXC-*.msi /qn",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+(-\\d+)?-x64\\.msi$", "beta": {"asset": "^KeePassXC-[\\d.]+-(beta|rc)\\d+-x64\\.msi$"}},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+(-\\d+)?-ARM64\\.msi$", "beta": {"asset": "^KeePassXC-[\\d.]+-(beta|rc)\\d+-ARM64\\.msi$"}},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+(-\\d+)?-arm64\\.dmg$", "beta": {"asset": "^KeePassXC-[\\d.]+-(beta|rc)\\d+-arm64\\.dmg$"}},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+(-\\d+)?-x86_64\\.AppImage$", "beta": {"asset": "^KeePassXC-[\\d.]+-(beta|rc)\\d+-x86_64\\.AppImage$"}},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+(-\\d+)?-aarch64\\.AppImage$", "beta": {"asset": "^KeePassXC-[\\d.]+-(beta|rc)\\d+-aarch64\\.AppImage$"}}
+      ]
+    },
+    {
+      "id": "obs", "name": "OBS Studio", "category": "Media", "license": "open-source",
+      "description": "Free software for screen recording and live streaming.",
+      "homepage": "https://obsproject.com",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "obsproject/obs-studio", "asset": "^OBS-Studio-[\\d.]+-Windows-x64-Installer\\.exe$", "older": "^OBS-Studio-[\\d.]+-Full-Installer-x64\\.exe$", "beta": {"asset": "^OBS-Studio-[\\d.]+-(beta|rc)\\d+-Windows-x64-Installer\\.exe$"}},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "obsproject/obs-studio", "asset": "^OBS-Studio-[\\d.]+-Windows-arm64\\.zip$", "beta": {"asset": "^OBS-Studio-[\\d.]+-(beta|rc)\\d+-Windows-arm64\\.zip$"}},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "obsproject/obs-studio", "asset": "^OBS-Studio-[\\d.]+-macOS-Apple\\.dmg$", "beta": {"asset": "^OBS-Studio-[\\d.]+-(beta|rc)\\d+-macOS-Apple\\.dmg$"}},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "obsproject/obs-studio", "asset": "^OBS-Studio-[\\d.]+-Ubuntu-[\\d.]+-x86_64\\.deb$", "beta": {"asset": "^OBS-Studio-[\\d.]+-(beta|rc)\\d+-Ubuntu-[\\d.]+-x86_64\\.deb$"}}
+      ]
+    },
+    {
+      "id": "audacity", "name": "Audacity", "category": "Media", "license": "open-source",
+      "description": "Free audio editor and recorder.",
+      "homepage": "https://www.audacityteam.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "audacity/audacity", "asset": "^audacity-win-[\\d.]+-(x86_64\\.msi|64bit\\.exe)$", "older": "^audacity-win-[\\d.]+-x64\\.exe$", "beta": {"asset": "^audacity-(win-)?[\\d.]+-(alpha|beta|rc)\\.?-?\\d+-x86_64\\.msi$"}},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "audacity/audacity", "asset": "^audacity-win-[\\d.]+-arm64\\.msi$", "beta": {"asset": "^audacity-(win-)?[\\d.]+-(alpha|beta|rc)\\.?-?\\d+-(arm64|aarch64)\\.msi$"}},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "audacity/audacity", "asset": "^audacity-macOS-[\\d.]+-universal\\.dmg$", "beta": {"asset": "^audacity-(macOS-)?[\\d.]+-(alpha|beta|rc)\\.?-?\\d+-universal\\.dmg$"}},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "audacity/audacity", "asset": "^audacity-linux-[\\d.]+-(x86_64|x64).*\\.AppImage$", "beta": {"asset": "^audacity-(linux-)?[\\d.]+-(alpha|beta|rc)\\.?-?\\d+-x86_64\\.AppImage$"}},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "audacity/audacity", "asset": "^audacity-linux-[\\d.]+-aarch64\\.AppImage$", "beta": {"asset": "^audacity-(linux-)?[\\d.]+-(alpha|beta|rc)\\.?-?\\d+-aarch64\\.AppImage$"}}
+      ]
+    },
+    {
+      "id": "vlc", "names": ["VLC"], "name": "VLC media player", "category": "Media", "license": "open-source",
+      "description": "Plays almost any video or audio file, DVD or stream without extra codecs. On Linux, install it from your distribution instead.",
+      "homepage": "https://www.videolan.org/vlc/", "install": "Windows silent install: vlc-*-win64.exe /S",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "html-index", "index": "https://download.videolan.org/pub/videolan/vlc/last/win64/", "asset": "^vlc-[\\d.]+-win64\\.exe$", "sha256_suffix": ".sha256"},
+        {"platforms": ["macos-arm64"], "type": "html-index", "index": "https://download.videolan.org/pub/videolan/vlc/last/macosx/", "asset": "^vlc-[\\d.]+-arm64\\.dmg$"}
+      ]
+    },
+    {
+      "id": "powertoys", "names": ["PowerToys"], "name": "Microsoft PowerToys", "category": "Utilities", "license": "open-source",
+      "description": "Windows power-user tools: FancyZones window layouts, PowerRename, color picker, Run launcher and more. Machine-wide installer.",
+      "homepage": "https://learn.microsoft.com/windows/powertoys/",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "microsoft/PowerToys", "asset": "^PowerToysSetup-[\\d.]+-x64\\.exe$", "beta": {}},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "microsoft/PowerToys", "asset": "^PowerToysSetup-[\\d.]+-arm64\\.exe$", "beta": {}}
+      ]
+    },
+    {
+      "id": "sharex", "name": "ShareX", "category": "Utilities", "license": "open-source",
+      "description": "Screenshot and screen-recording tool with annotation and upload options.",
+      "homepage": "https://getsharex.com",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "ShareX/ShareX", "asset": "^ShareX-[\\d.]+-setup(-x64)?\\.exe$", "beta": {}}
+      ]
+    },
+    {
+      "id": "rufus", "name": "Rufus", "category": "Utilities", "license": "open-source",
+      "description": "Creates bootable USB drives from ISO images (e.g. to install Windows or Linux). Portable, no install needed.",
+      "homepage": "https://rufus.ie",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "pbatard/rufus", "asset": "^rufus-[\\d.]+\\.exe$"},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "pbatard/rufus", "asset": "^rufus-[\\d.]+_arm64\\.exe$"}
+      ]
+    },
+    {
+      "id": "localsend", "name": "LocalSend", "category": "Utilities", "license": "open-source",
+      "description": "Sends files between nearby devices over your local network, with no internet or account needed.",
+      "homepage": "https://localsend.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "localsend/localsend", "asset": "^LocalSend-[\\d.]+-windows-x86-64\\.exe$"},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "localsend/localsend", "asset": "^LocalSend-[\\d.]+-windows-arm-64\\.zip$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "localsend/localsend", "asset": "^LocalSend-[\\d.]+\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "localsend/localsend", "asset": "^LocalSend-[\\d.]+-linux-x86-64\\.AppImage$"},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "localsend/localsend", "asset": "^LocalSend-[\\d.]+-linux-arm-64\\.deb$"}
+      ]
+    },
+
+    {
+      "id": "solidworks", "name": "SOLIDWORKS", "category": "CAD / Engineering", "license": "commercial",
+      "description": "Dassault Systemes 3D CAD software for mechanical design and engineering drawings.",
+      "homepage": "https://www.solidworks.com",
+      "note": "Paid software: installers come from your licence portal, so this app never updates or deletes it.",
+      "match": ["solid ?works", "^SW\\d{4}.*SP\\d", "^swinstall"]
+    },
+    {
+      "id": "autocad", "name": "Autodesk AutoCAD", "category": "CAD / Engineering", "license": "commercial",
+      "description": "Autodesk's 2D/3D drafting and design software.",
+      "homepage": "https://www.autodesk.com/products/autocad/",
+      "note": "Paid software: never updated or deleted by this app.",
+      "match": ["^AutoCAD[ _]"]
+    },
+    {
+      "id": "matlab", "name": "MATLAB", "category": "CAD / Engineering", "license": "commercial",
+      "description": "MathWorks numerical computing environment and programming language.",
+      "homepage": "https://www.mathworks.com",
+      "note": "Paid software: never updated or deleted by this app.",
+      "match": ["^matlab[ _]R\\d{4}"]
+    },
+    {
+      "id": "acrobatpro", "name": "Adobe Acrobat Pro", "category": "Office", "license": "commercial",
+      "description": "Adobe's paid PDF editor (not the free Acrobat Reader).",
+      "homepage": "https://www.adobe.com/acrobat.html",
+      "note": "Paid software: never updated or deleted by this app.",
+      "match": ["^Acrobat_DC_Web", "^Acrobat ?Pro"]
+    },
+
+    {
+      "id": "steam", "name": "Steam", "category": "Games", "license": "freeware", "offline": false,
+      "description": "Valve's game store and launcher.",
+      "homepage": "https://store.steampowered.com",
+      "note": "Valve only publishes SteamSetup, a small bootstrapper that downloads the client during install. Workaround: after installing once, back up the whole Steam folder.",
+      "match": ["^SteamSetup.*\\.exe$", "^steam_latest\\.deb$", "^steam\\.dmg$"]
+    },
+    {
+      "id": "spotify", "name": "Spotify", "category": "Media", "license": "freeware", "offline": false,
+      "description": "Music streaming app.",
+      "homepage": "https://www.spotify.com/download/",
+      "note": "SpotifySetup.exe is a web installer; no full offline package is offered.",
+      "match": ["^SpotifySetup.*\\.exe$", "^SpotifyInstaller.*\\.zip$"]
+    },
+    {
+      "id": "office", "name": "Microsoft 365 / Office", "category": "Office", "license": "commercial", "offline": false,
+      "description": "Microsoft Word, Excel, PowerPoint, Outlook.",
+      "homepage": "https://learn.microsoft.com/microsoft-365-apps/deploy/overview-office-deployment-tool",
+      "note": "OfficeSetup.exe is a Click-to-Run web installer. For an offline copy use Microsoft's Office Deployment Tool: setup.exe /download config.xml.",
+      "match": ["^OfficeSetup.*\\.exe$", "^Setup\\.(X64|X86|Def)\\..*\\.exe$"]
+    },
+    {
+      "id": "adobecc", "name": "Adobe Creative Cloud", "category": "Media", "license": "commercial", "offline": false,
+      "description": "Adobe's app manager for Photoshop, Premiere, Acrobat and the rest.",
+      "homepage": "https://www.adobe.com/creativecloud.html",
+      "note": "Creative Cloud Set-Up downloads everything during install. Offline packages are only available to enterprise admins via the Adobe Admin Console.",
+      "match": ["^Creative_Cloud_Set-Up.*\\.(exe|dmg)$"]
+    },
+    {
+      "id": "battlenet", "name": "Battle.net", "category": "Games", "license": "freeware", "offline": false,
+      "description": "Blizzard's game launcher.",
+      "homepage": "https://download.battle.net",
+      "note": "Battle.net-Setup is a web installer only.",
+      "match": ["^Battle\\.net-Setup.*\\.(exe|zip)$"]
+    },
+    {
+      "id": "eaapp", "name": "EA app", "category": "Games", "license": "freeware", "offline": false,
+      "description": "Electronic Arts' game launcher.",
+      "homepage": "https://www.ea.com/ea-app",
+      "note": "EAappInstaller is a web installer only.",
+      "match": ["^EAappInstaller.*\\.exe$"]
+    },
+    {
+      "id": "arduino",
+      "name": "Arduino IDE",
+      "category": "Development",
+      "license": "open-source",
+      "description": "Editor for writing programs and uploading them to Arduino and compatible boards. The Windows build is x64 and also runs on ARM64 PCs.",
+      "homepage": "https://www.arduino.cc/en/software",
+      "targets": [
+        {"platforms": ["windows-x64", "windows-arm64"], "type": "github", "repo": "arduino/arduino-ide", "asset": "^arduino-ide_[\\d.]+_Windows_64bit\\.exe$", "older": "^arduino-ide_[\\d.]+_Windows_64bit\\.zip$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "arduino/arduino-ide", "asset": "^arduino-ide_[\\d.]+_macOS_arm64\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "arduino/arduino-ide", "asset": "^arduino-ide_[\\d.]+_Linux_64bit\\.AppImage$"}
+      ]
+    },
+    {
+      "id": "rpiimager",
+      "name": "Raspberry Pi Imager",
+      "category": "Utilities",
+      "license": "open-source",
+      "description": "Writes Raspberry Pi OS and other system images to SD cards and USB drives.",
+      "homepage": "https://www.raspberrypi.com/software/",
+      "targets": [
+        {"platforms": ["windows-x64", "windows-arm64"], "type": "github", "repo": "raspberrypi/rpi-imager", "asset": "^imager_[\\d.]+\\.exe$", "older": "^raspberry pi imager_[\\d.]+\\.exe$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "raspberrypi/rpi-imager", "asset": "^imager_[\\d.]+\\.dmg$", "older": "^raspberry pi imager_[\\d.]+\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "raspberrypi/rpi-imager", "asset": "^imager_[\\d.]+_amd64\\.AppImage$"},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "raspberrypi/rpi-imager", "asset": "^imager_[\\d.]+_arm64\\.AppImage$"}
+      ]
+    },
+    {
+      "id": "ubuntu", "names": ["Ubuntu"],
+      "name": "Ubuntu Desktop (long-term support)",
+      "category": "Operating systems",
+      "license": "open-source",
+      "description": "Popular, beginner-friendly Linux operating system. This keeps the newest long-term support (LTS) release. Installs without internet. Large download (over 5 GB).",
+      "homepage": "https://ubuntu.com/download/desktop",
+      "install": "Write it to a USB stick with Raspberry Pi Imager, Rufus or balenaEtcher, then start the PC from it.",
+      "targets": [
+        {"platforms": ["os-x64"], "type": "html-index", "index": "https://releases.ubuntu.com/", "dir": "^\\d[02468]\\.04(\\.\\d+)*/$", "path": "", "asset": "^ubuntu-[\\d.]+-desktop-amd64\\.iso$", "sha256_file": "SHA256SUMS", "line": "^ubuntu-\\d+\\.\\d+"},
+        {"platforms": ["os-arm64"], "type": "html-index", "index": "https://cdimage.ubuntu.com/releases/", "dir": "^\\d[02468]\\.04(\\.\\d+)*/$", "path": "release/", "asset": "^ubuntu-[\\d.]+-desktop-arm64\\.iso$", "sha256_file": "SHA256SUMS", "line": "^ubuntu-\\d+\\.\\d+"}
+      ]
+    },
+    {
+      "id": "linuxmint",
+      "name": "Linux Mint (Cinnamon)",
+      "category": "Operating systems",
+      "license": "open-source",
+      "description": "Linux operating system that feels familiar to Windows users. Installs without internet. Large download (about 3 GB).",
+      "homepage": "https://linuxmint.com/download.php",
+      "install": "Write it to a USB stick with Raspberry Pi Imager, Rufus or balenaEtcher, then start the PC from it.",
+      "targets": [
+        {"platforms": ["os-x64"], "type": "html-index", "index": "https://mirrors.kernel.org/linuxmint/stable/", "dir": "^\\d+(\\.\\d+)*/$", "path": "", "asset": "^linuxmint-[\\d.]+-cinnamon-64bit\\.iso$", "version": "(?<=linuxmint-)\\d+(\\.\\d+)*", "sha256_file": "sha256sum.txt", "line": "^linuxmint-\\d+"}
+      ]
+    },
+    {
+      "id": "debian",
+      "name": "Debian (DVD, full installer)",
+      "category": "Operating systems",
+      "license": "open-source",
+      "description": "Stable, dependable Linux operating system. This is the DVD image, which includes a desktop and installs without internet. Large download (about 4 GB).",
+      "homepage": "https://www.debian.org/distrib/",
+      "install": "Write it to a USB stick with Raspberry Pi Imager, Rufus or balenaEtcher, then start the PC from it.",
+      "targets": [
+        {"platforms": ["os-x64"], "type": "html-index", "index": "https://cdimage.debian.org/debian-cd/current/amd64/iso-dvd/", "asset": "^debian-[\\d.]+-amd64-DVD-1\\.iso$", "sha256_file": "SHA256SUMS", "line": "^debian-\\d+"},
+        {"platforms": ["os-arm64"], "type": "html-index", "index": "https://cdimage.debian.org/debian-cd/current/arm64/iso-dvd/", "asset": "^debian-[\\d.]+-arm64-DVD-1\\.iso$", "sha256_file": "SHA256SUMS", "line": "^debian-\\d+"}
+      ]
+    },
+    {
+      "id": "fedora",
+      "name": "Fedora Workstation",
+      "category": "Operating systems",
+      "license": "open-source",
+      "description": "Linux operating system with the newest desktop technology, sponsored by Red Hat. Installs without internet. Large download (about 3 GB).",
+      "homepage": "https://fedoraproject.org/workstation/",
+      "install": "Write it to a USB stick with Raspberry Pi Imager, Rufus or balenaEtcher, then start the PC from it.",
+      "targets": [
+        {"platforms": ["os-x64"], "type": "fedora", "arch": "x86_64", "asset": "^Fedora-Workstation-Live-\\d+-[\\d.]+\\.x86_64\\.iso$", "version": "\\d+-\\d+(\\.\\d+)*", "line": "^Fedora-Workstation-Live-\\d+"},
+        {"platforms": ["os-arm64"], "type": "fedora", "arch": "aarch64", "asset": "^Fedora-Workstation-Live-\\d+-[\\d.]+\\.aarch64\\.iso$", "version": "\\d+-\\d+(\\.\\d+)*", "line": "^Fedora-Workstation-Live-\\d+"}
+      ]
+    },
+    {
+      "id": "cachyos",
+      "name": "CachyOS (desktop)",
+      "category": "Operating systems",
+      "license": "open-source",
+      "description": "Fast, Arch-based Linux operating system tuned for modern PCs and gaming. Its installer downloads some parts, so it needs internet while installing. Large download (about 3 GB).",
+      "homepage": "https://cachyos.org/download/",
+      "install": "Write it to a USB stick with Raspberry Pi Imager, Rufus or balenaEtcher, then start the PC from it.",
+      "targets": [
+        {"platforms": ["os-x64"], "type": "html-index", "index": "https://mirror.cachyos.org/ISO/desktop/", "dir": "^\\d{6}/$", "path": "", "asset": "^cachyos-desktop-linux-\\d{6}\\.iso$", "version": "\\d{6}", "sha256_suffix": ".sha256"}
+      ]
+    },
+    {
+      "id": "windowsiso",
+      "name": "Windows 10 / 11 (installation image)",
+      "category": "Operating systems",
+      "license": "freeware",
+      "description": "Microsoft's operating system. Microsoft only hands out temporary download links, so new versions have to be downloaded by hand from its website. Your files are listed here but never changed.",
+      "homepage": "https://www.microsoft.com/software-download/",
+      "install": "Write it to a USB stick with Rufus, then start the PC from it.",
+      "license_label": "No (needs a license)",
+      "match": ["^(Win|Windows|en-us_windows|en_windows)[ _.-]?1[01][^/]*\\.iso$"]
+    },
+    {
+      "id": "raspios",
+      "name": "Raspberry Pi OS (full, 64-bit)",
+      "category": "Operating systems",
+      "license": "open-source",
+      "license_label": "Mostly",
+      "description": "Operating system image for Raspberry Pi, with desktop and recommended software. Write it to an SD card with Raspberry Pi Imager. Large download (over 3 GB).",
+      "homepage": "https://www.raspberrypi.com/software/operating-systems/",
+      "targets": [
+        {"platforms": ["raspberry-pi"], "type": "direct", "url": "https://downloads.raspberrypi.com/raspios_full_arm64_latest", "file": "^\\d{4}-\\d{2}-\\d{2}-raspios-\\w+-arm64-full\\.img\\.xz$", "version": "\\d{4}-\\d{2}-\\d{2}", "sha256_url": "https://downloads.raspberrypi.com/raspios_full_arm64_latest.sha256"}
+      ]
+    },
+    {
+      "id": "githubdesktop",
+      "name": "GitHub Desktop",
+      "category": "Development",
+      "license": "open-source",
+      "description": "Graphical app for working with Git and GitHub projects without the command line. Windows uses the all-users MSI.",
+      "homepage": "https://desktop.github.com",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://central.github.com/deployments/desktop/desktop/latest/win32?format=msi", "file": "^GitHubDesktopSetup-x64(-[\\d.]+)?\\.(exe|msi)$", "rename": "{stem}-{version}{ext}"},
+        {"platforms": ["windows-arm64"], "type": "direct", "url": "https://central.github.com/deployments/desktop/desktop/latest/win32-arm64?format=msi", "file": "^GitHubDesktopSetup-arm64(-[\\d.]+)?\\.(exe|msi)$", "rename": "{stem}-{version}{ext}"},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://central.github.com/deployments/desktop/desktop/latest/darwin-arm64", "file": "^GitHubDesktop-arm64(-[\\d.]+)?\\.zip$", "rename": "{stem}-{version}{ext}"}
+      ]
+    },
+    {
+      "id": "solidcraft",
+      "name": "SolidCraft",
+      "category": "CAD / Engineering",
+      "license": "open-source",
+      "description": "Parametric 3D CAD program for designing parts and assemblies.",
+      "homepage": "https://solidcraft.io",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "tangency-labs/solidcraft", "asset": "^solidcraft-[\\d.]+-windows-x64\\.msi$"},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "tangency-labs/solidcraft", "asset": "^solidcraft-[\\d.]+-windows-arm64\\.msi$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "tangency-labs/solidcraft", "asset": "^solidcraft-[\\d.]+-macos-universal\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "tangency-labs/solidcraft", "asset": "^solidcraft-[\\d.]+-linux-x86_64\\.AppImage$"},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "tangency-labs/solidcraft", "asset": "^solidcraft-[\\d.]+-linux-aarch64\\.AppImage$"}
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "category": "AI",
+      "license": "freeware",
+      "description": "Anthropic's AI assistant desktop app. 'Claude Setup.exe' is only a small web installer; this keeps the full offline MSIX package. Using Claude itself needs internet.",
+      "homepage": "https://claude.ai/download",
+      "install": "All users (admin PowerShell): Add-AppxProvisionedPackage -Online -SkipLicense -PackagePath <file>",
+      "match": ["^Claude[ _-]?Setup.*\\.exe$", "^Claude\\.dmg$"],
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://claude.ai/api/desktop/win32/x64/msix/latest/redirect", "file": "^Claude-[\\d.]+-x64\\.msix$", "version": "(?<=/)\\d+(?:\\.\\d+)+(?=/)", "rename": "Claude-{version}-x64{ext}"},
+        {"platforms": ["windows-arm64"], "type": "direct", "url": "https://claude.ai/api/desktop/win32/arm64/msix/latest/redirect", "file": "^Claude-[\\d.]+-arm64\\.msix$", "version": "(?<=/)\\d+(?:\\.\\d+)+(?=/)", "rename": "Claude-{version}-arm64{ext}"}
+      ]
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "category": "AI",
+      "license": "freeware",
+      "offline": false,
+      "description": "OpenAI's AI assistant desktop app.",
+      "homepage": "https://chatgpt.com/download",
+      "note": "'ChatGPT Installer.exe' is a small Microsoft Store web installer that downloads the app during install.",
+      "match": ["^ChatGPT[ _-]?Installer.*\\.exe$"]
+    },
+    {
+      "id": "qairt",
+      "name": "Qualcomm AI Runtime SDK (QAIRT)",
+      "category": "Development",
+      "license": "freeware",
+      "description": "Qualcomm's SDK for running AI models on Snapdragon processors, including the Hexagon NPU.",
+      "homepage": "https://www.qualcomm.com/developer/software/qualcomm-ai-engine-direct-sdk",
+      "note": "No automatic 'latest version' link is known, so check Qualcomm's site by hand.",
+      "match": ["^v2\\.\\d+\\.\\d+\\.\\d{6}\\.zip$", "^qairt.*\\.zip$"]
+    },
+    {
+      "id": "etcher",
+      "name": "balenaEtcher",
+      "category": "Utilities",
+      "license": "open-source",
+      "description": "Writes system images to USB sticks and SD cards.",
+      "homepage": "https://etcher.balena.io",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "balena-io/etcher", "asset": "^Etcher-[\\d.]+\\.Setup\\.exe$", "older": "^balenaEtcher-[\\d.]+[. ]Setup\\.exe$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "balena-io/etcher", "asset": "^Etcher-[\\d.]+-arm64\\.dmg$", "older": "^balenaEtcher-[\\d.]+-arm64.*\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "balena-io/etcher", "asset": "^balena-etcher_[\\d.]+_amd64\\.deb$", "older": "^balenaEtcher-[\\d.]+-x64.*\\.AppImage$"}
+      ]
+    },
+    {
+      "id": "fluidx3d-fp16c",
+      "name": "FluidX3D Benchmark FP32-FP16C",
+      "category": "CAD / Engineering",
+      "license": "freeware",
+      "description": "Fluid simulation benchmark for graphics cards (FP32/FP16C variant).",
+      "homepage": "https://github.com/ProjectPhysX/FluidX3D",
+      "license_label": "No (source available, free for non-commercial use)",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "ProjectPhysX/FluidX3D", "asset": "^FluidX3D-Benchmark-FP32-FP16C-Windows\\.exe$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "ProjectPhysX/FluidX3D", "asset": "^FluidX3D-Benchmark-FP32-FP16C-Linux$"}
+      ]
+    },
+    {
+      "id": "fluidx3d-fp32",
+      "name": "FluidX3D Benchmark FP32-FP32",
+      "category": "CAD / Engineering",
+      "license": "freeware",
+      "description": "Fluid simulation benchmark for graphics cards (FP32/FP32 variant).",
+      "homepage": "https://github.com/ProjectPhysX/FluidX3D",
+      "license_label": "No (source available, free for non-commercial use)",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "ProjectPhysX/FluidX3D", "asset": "^FluidX3D-Benchmark-FP32-FP32-Windows\\.exe$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "ProjectPhysX/FluidX3D", "asset": "^FluidX3D-Benchmark-FP32-FP32-Linux$"}
+      ]
+    },
+    {
+      "id": "freecad",
+      "name": "FreeCAD",
+      "category": "CAD / Engineering",
+      "license": "open-source",
+      "description": "Parametric 3D CAD program.",
+      "homepage": "https://www.freecad.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "FreeCAD/FreeCAD", "asset": "^FreeCAD_[\\d.]+-Windows-x86_64-installer\\.exe$", "older": "^FreeCAD[-_][\\d.]+-Windows-x86_64(-installer.*)?\\.(7z|exe)$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "FreeCAD/FreeCAD", "asset": "^FreeCAD_[\\d.]+-macOS11-arm64\\.dmg$", "older": "^FreeCAD[-_][\\d.]+-macOS-arm64.*\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "FreeCAD/FreeCAD", "asset": "^FreeCAD_[\\d.]+-Linux-x86_64\\.AppImage$", "older": "^FreeCAD[-_][\\d.]+-Linux-x86_64.*\\.AppImage$"},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "FreeCAD/FreeCAD", "asset": "^FreeCAD_[\\d.]+-Linux-aarch64\\.AppImage$", "older": "^FreeCAD[-_][\\d.]+-Linux-aarch64.*\\.AppImage$"}
+      ]
+    },
+    {
+      "id": "jstock",
+      "name": "JStock",
+      "category": "Office",
+      "license": "open-source",
+      "description": "Stock market portfolio tracker.",
+      "homepage": "https://jstock.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "yccheok/jstock", "asset": "^jstock-[\\d.]+-jre-setup\\.exe$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "yccheok/jstock", "asset": "^jstock-[\\d.]+-jre-macos-arm\\.zip$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "yccheok/jstock", "asset": "^jstock-[\\d.]+-jre-linux\\.zip$"}
+      ]
+    },
+    {
+      "id": "openscad",
+      "name": "OpenSCAD",
+      "category": "CAD / Engineering",
+      "license": "open-source",
+      "description": "3D CAD modeller that builds shapes from a script. The stable version is from 2021; the beta button gets the current development build, which is what most people use now.",
+      "homepage": "https://openscad.org",
+      "match": ["^OpenSCAD-\\d{4}\\.\\d\\d(\\.\\d\\d)?(\\.ai)?-aarch64\\.AppImage$"],
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "openscad/openscad", "asset": "^OpenSCAD-\\d{4}\\.\\d\\d-x86-64-Installer\\.exe$", "beta": {"type": "html-index", "index": "https://files.openscad.org/snapshots/", "asset": "^OpenSCAD-\\d{4}\\.\\d\\d\\.\\d\\d(\\.ai)?-x86-64-Installer\\.exe$", "sha256_suffix": ".sha256"}},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "openscad/openscad", "asset": "^OpenSCAD-\\d{4}\\.\\d\\d\\.dmg$", "beta": {"type": "html-index", "index": "https://files.openscad.org/snapshots/", "asset": "^OpenSCAD-\\d{4}\\.\\d\\d\\.\\d\\d(\\.ai)?\\.dmg$", "sha256_suffix": ".sha256"}},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "openscad/openscad", "asset": "^OpenSCAD-\\d{4}\\.\\d\\d-x86_64\\.AppImage$", "beta": {"type": "html-index", "index": "https://files.openscad.org/snapshots/", "asset": "^OpenSCAD-\\d{4}\\.\\d\\d\\.\\d\\d(\\.ai)?-x86_64\\.AppImage$", "sha256_suffix": ".sha256"}}
+      ]
+    },
+    {
+      "id": "bambustudio",
+      "name": "Bambu Studio",
+      "category": "3D printing",
+      "license": "open-source",
+      "description": "Slicer for Bambu Lab 3D printers.",
+      "homepage": "https://bambulab.com/en/download/studio",
+      "names": ["Bambu_Studio"],
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "bambulab/BambuStudio", "asset": "^Bambu_Studio_v[\\d.]+-\\d+\\.exe$", "older": "^Bambu_Studio_win[-_]v[\\d.]+(-\\d+)?\\.exe$", "version": "(?<=v)\\d+(\\.\\d+)+"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "bambulab/BambuStudio", "asset": "^Bambu_Studio_v[\\d.]+-\\d+\\.dmg$", "older": "^Bambu_Studio_mac[-_]v[\\d.]*\\d(-\\d+)?\\.dmg$", "version": "(?<=v)\\d+(\\.\\d+)+"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "bambulab/BambuStudio", "asset": "^BambuStudio_ubuntu22\\.04-v[\\d.]+-\\d+\\.AppImage$", "version": "(?<=v)\\d+(\\.\\d+)+"}
+      ]
+    },
+    {
+      "id": "homebrew",
+      "name": "Homebrew",
+      "category": "Development",
+      "license": "open-source",
+      "description": "Package manager for macOS. The programs it installs are downloaded from the internet.",
+      "homepage": "https://brew.sh",
+      "targets": [
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "Homebrew/brew", "asset": "^Homebrew\\.pkg$"}
+      ]
+    },
+    {
+      "id": "handbrake",
+      "name": "HandBrake",
+      "category": "Media",
+      "license": "open-source",
+      "description": "Converts video files to other formats.",
+      "homepage": "https://handbrake.fr",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "HandBrake/HandBrake", "asset": "^HandBrake-[\\d.]+-x86_64-Win_GUI\\.exe$"},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "HandBrake/HandBrake", "asset": "^HandBrake-[\\d.]+-arm64-Win_GUI\\.exe$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "HandBrake/HandBrake", "asset": "^HandBrake-[\\d.]+\\.dmg$"}
+      ]
+    },
+    {
+      "id": "jasp",
+      "name": "JASP",
+      "category": "Science",
+      "license": "open-source",
+      "description": "Statistics program, an easy alternative to SPSS. Over 1 GB.",
+      "homepage": "https://jasp-stats.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "jasp-stats/jasp-desktop", "asset": "^JASP-[\\d.]+-Community\\.msi$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "jasp-stats/jasp-desktop", "asset": "^JASP-[\\d.]+-MacOS-arm64\\.dmg$", "older": "^JASP-[\\d.]+-macOS-arm64_\\d\\.dmg$"}
+      ]
+    },
+    {
+      "id": "kicad",
+      "name": "KiCad",
+      "category": "CAD / Engineering",
+      "license": "open-source",
+      "description": "Designs electronic circuits and circuit boards. About 1 GB. Each main version (8, 9, 10) is kept separately, because newer project files don't open in older versions.",
+      "homepage": "https://www.kicad.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "KiCad/kicad-source-mirror", "asset": "^kicad-[\\d.]+-x86_64\\.exe$", "line": "^kicad-(unified-universal-)?\\d+"},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "KiCad/kicad-source-mirror", "asset": "^kicad-[\\d.]+-arm64\\.exe$", "line": "^kicad-(unified-universal-)?\\d+"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "KiCad/kicad-source-mirror", "asset": "^kicad-unified-universal-[\\d.]+\\.dmg$", "older": "^kicad-unified-universal-[\\d.]+-\\d+\\.dmg$", "line": "^kicad-(unified-universal-)?\\d+"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "KiCad/kicad-source-mirror", "asset": "^kicad-[\\d.]+-x86_64\\.AppImage\\.tar$", "line": "^kicad-(unified-universal-)?\\d+"}
+      ]
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "category": "AI",
+      "license": "open-source",
+      "description": "Runs AI language models on your own computer. Large download (Windows and Linux about 2 GB). The models themselves are downloaded separately.",
+      "homepage": "https://ollama.com",
+      "targets": [
+        {"platforms": ["windows-x64", "windows-arm64"], "type": "github", "repo": "ollama/ollama", "asset": "^OllamaSetup\\.exe$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "ollama/ollama", "asset": "^Ollama\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "ollama/ollama", "asset": "^ollama-linux-amd64\\.tar\\.zst$"},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "ollama/ollama", "asset": "^ollama-linux-arm64\\.tar\\.zst$"}
+      ]
+    },
+    {
+      "id": "playcover",
+      "name": "PlayCover",
+      "category": "Games",
+      "license": "open-source",
+      "description": "Runs iPhone and iPad apps on Macs with Apple Silicon.",
+      "homepage": "https://playcover.io",
+      "targets": [
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "PlayCover/PlayCover", "asset": "^PlayCover_[\\d.]+\\.dmg$", "older": "^PlayCover_[\\d.]+-beta\\.\\d+\\.dmg$"}
+      ]
+    },
+    {
+      "id": "rectangle",
+      "name": "Rectangle",
+      "category": "Utilities",
+      "license": "open-source",
+      "description": "Moves and resizes Mac windows with keyboard shortcuts.",
+      "homepage": "https://rectangleapp.com",
+      "targets": [
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "rxhanson/Rectangle", "asset": "^Rectangle[\\d.]+\\.dmg$"}
+      ]
+    },
+    {
+      "id": "signal",
+      "name": "Signal",
+      "category": "Communication",
+      "license": "open-source",
+      "description": "Private messenger. Using it needs internet and a phone.",
+      "homepage": "https://signal.org",
+      "install": "Installs for the current user only.",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "html-index", "index": "https://updates.signal.org/desktop/latest.yml", "asset": "^signal-desktop-win-x64-[\\d.]+\\.exe$", "href": "url: (\\S+)", "older": "^(SignalSetup|signal-desktop-win-[\\d.]+)\\.exe$"},
+        {"platforms": ["windows-arm64"], "type": "html-index", "index": "https://updates.signal.org/desktop/latest.yml", "asset": "^signal-desktop-win-arm64-[\\d.]+\\.exe$", "href": "url: (\\S+)"},
+        {"platforms": ["macos-arm64"], "type": "html-index", "index": "https://updates.signal.org/desktop/latest-mac.yml", "asset": "^signal-desktop-mac-universal-[\\d.]+\\.dmg$", "href": "url: (\\S+)"}
+      ]
+    },
+    {
+      "id": "silex",
+      "name": "Silex Desktop",
+      "category": "Development",
+      "license": "open-source",
+      "description": "Website builder. The desktop version hasn't been updated since 2022.",
+      "homepage": "https://www.silex.me",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "silexlabs/silex-desktop", "asset": "^silex-desktop-Setup-[\\d.]+\\.exe$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "silexlabs/silex-desktop", "asset": "^silex-desktop-[\\d.]+\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "silexlabs/silex-desktop", "asset": "^silex-desktop-[\\d.]+\\.AppImage$"}
+      ]
+    },
+    {
+      "id": "vscodium",
+      "name": "VSCodium",
+      "category": "Development",
+      "license": "open-source",
+      "description": "Visual Studio Code without Microsoft's branding and telemetry. Windows uses the installer for all users.",
+      "homepage": "https://vscodium.com",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "VSCodium/vscodium", "asset": "^VSCodiumSetup-x64-[\\d.]+\\.exe$", "older": "^VSCodiumUserSetup-x64-[\\d.]+\\.exe$"},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "VSCodium/vscodium", "asset": "^VSCodiumSetup-arm64-[\\d.]+\\.exe$", "older": "^VSCodiumUserSetup-arm64-[\\d.]+\\.exe$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "VSCodium/vscodium", "asset": "^VSCodium\\.arm64\\.[\\d.]+\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "VSCodium/vscodium", "asset": "^codium_[\\d.]+_amd64\\.deb$"},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "VSCodium/vscodium", "asset": "^codium_[\\d.]+_arm64\\.deb$"}
+      ]
+    },
+    {
+      "id": "artcraft",
+      "name": "ArtCraft",
+      "category": "AI",
+      "license": "open-source",
+      "description": "Makes images and video with AI. Using it needs internet.",
+      "homepage": "https://github.com/storytold/artcraft",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "storytold/artcraft", "asset": "^ArtCraft_[\\d.]+_x64-setup\\.exe$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "storytold/artcraft", "asset": "^ArtCraft_[\\d.]+_universal\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "storytold/artcraft", "asset": "^artcraft-[\\d.]+-linux-x86_64\\.AppImage$"},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "storytold/artcraft", "asset": "^artcraft-[\\d.]+-linux-aarch64\\.AppImage$"}
+      ]
+    },
+    {
+      "id": "koboldcpp",
+      "name": "KoboldCpp",
+      "category": "AI",
+      "license": "open-source",
+      "description": "Runs AI language models on your own computer.",
+      "homepage": "https://github.com/LostRuins/koboldcpp",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "LostRuins/koboldcpp", "asset": "^koboldcpp\\.exe$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "LostRuins/koboldcpp", "asset": "^koboldcpp-mac-arm64$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "LostRuins/koboldcpp", "asset": "^koboldcpp-linux-x64$"}
+      ]
+    },
+    {
+      "id": "cura",
+      "name": "UltiMaker Cura",
+      "category": "3D printing",
+      "license": "open-source",
+      "description": "Slicer for most 3D printers. Windows uses the MSI, which installs for all users.",
+      "homepage": "https://ultimaker.com/software/ultimaker-cura/",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "Ultimaker/Cura", "asset": "^UltiMaker-Cura-[\\d.]+-win64-X64\\.msi$", "older": "^UltiMaker-Cura-[\\d.]+-win64(-X64)?\\.(exe|msi)$"},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "Ultimaker/Cura", "asset": "^UltiMaker-Cura-[\\d.]+-win64-ARM64\\.msi$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "Ultimaker/Cura", "asset": "^UltiMaker-Cura-[\\d.]+-macos-ARM64\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "Ultimaker/Cura", "asset": "^UltiMaker-Cura-[\\d.]+-linux-X64\\.AppImage$"}
+      ]
+    },
+    {
+      "id": "prusaslicer",
+      "name": "PrusaSlicer",
+      "category": "3D printing",
+      "license": "open-source",
+      "description": "Slicer for Prusa and other 3D printers.",
+      "homepage": "https://www.prusa3d.com/prusaslicer/",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "prusa3d/PrusaSlicer", "asset": "^PrusaSlicer-[\\d.]+-setup\\.exe$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "prusa3d/PrusaSlicer", "asset": "^PrusaSlicer-[\\d.]+\\.dmg$"}
+      ]
+    },
+    {
+      "id": "superslicer",
+      "name": "SuperSlicer",
+      "category": "3D printing",
+      "license": "open-source",
+      "description": "Slicer for 3D printers with many extra settings, based on PrusaSlicer.",
+      "homepage": "https://github.com/supermerill/SuperSlicer",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "supermerill/SuperSlicer", "asset": "^SuperSlicer_[\\d.]+_win64_\\d+\\.zip$", "version": "\\d+\\.\\d+\\.\\d+(\\.\\d+)*"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "supermerill/SuperSlicer", "asset": "^SuperSlicer_[\\d.]+_macos_arm_\\d+\\.dmg$", "version": "\\d+\\.\\d+\\.\\d+(\\.\\d+)*"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "supermerill/SuperSlicer", "asset": "^SuperSlicer-ubuntu_20\\.04-[\\d.]+\\.AppImage$", "version": "\\d+\\.\\d+\\.\\d+(\\.\\d+)*"}
+      ]
+    },
+    {
+      "id": "qbittorrent",
+      "name": "qBittorrent",
+      "category": "Utilities",
+      "license": "open-source",
+      "description": "Downloads and shares files with the BitTorrent network.",
+      "homepage": "https://www.qbittorrent.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "qbittorrent/qBittorrent", "asset": "^qbittorrent_[\\d.]+_x64_setup\\.exe$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "qbittorrent/qBittorrent", "asset": "^qbittorrent-[\\d.]+_x86_64\\.AppImage$"}
+      ]
+    },
+    {
+      "id": "rawtherapee",
+      "name": "RawTherapee",
+      "category": "Media",
+      "license": "open-source",
+      "description": "Develops RAW photos from digital cameras.",
+      "homepage": "https://rawtherapee.com",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "RawTherapee/RawTherapee", "asset": "^RawTherapee_[\\d.]+_win64_x86_64_release\\.exe$", "older": "^RawTherapee_[\\d.]+(_win64)?\\.exe$"},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "RawTherapee/RawTherapee", "asset": "^RawTherapee_[\\d.]+_win64_arm64_release\\.exe$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "RawTherapee/RawTherapee", "asset": "^RawTherapee_[\\d.]+_x86_64_release\\.AppImage$"},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "RawTherapee/RawTherapee", "asset": "^RawTherapee_[\\d.]+_arm64_release\\.AppImage$"}
+      ]
+    },
+    {
+      "id": "processing",
+      "name": "Processing",
+      "category": "Development",
+      "license": "open-source",
+      "description": "Programming language and editor for visual art and learning to code.",
+      "homepage": "https://processing.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "processing/processing4", "asset": "^processing-[\\d.]+-windows-x64\\.msi$", "older": "^processing-[\\d.]+-windows(64|-x64)\\.zip$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "processing/processing4", "asset": "^processing-[\\d.]+-macos-aarch64\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "processing/processing4", "asset": "^processing-[\\d.]+-linux-x64\\.deb$"},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "processing/processing4", "asset": "^processing-[\\d.]+-linux-aarch64\\.deb$"}
+      ]
+    },
+    {
+      "id": "wincdemu",
+      "name": "WinCDEmu",
+      "category": "Utilities",
+      "license": "open-source",
+      "description": "Opens ISO and other disc images as a virtual drive.",
+      "homepage": "https://wincdemu.sysprogs.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "sysprogs/WinCDEmu", "asset": "^WinCDEmu-[\\d.]+\\.exe$"}
+      ]
+    },
+    {
+      "id": "xowa",
+      "name": "XOWA",
+      "category": "Education",
+      "license": "open-source",
+      "description": "Reads Wikipedia and similar sites offline.",
+      "homepage": "https://github.com/gnosygnu/xowa",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "gnosygnu/xowa", "asset": "^xowa_app_windows_64_v[\\d.]+\\.zip$", "version": "(?<=_v)\\d+(\\.\\d+)+"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "gnosygnu/xowa", "asset": "^xowa_app_linux_64_v[\\d.]+\\.zip$", "version": "(?<=_v)\\d+(\\.\\d+)+"}
+      ]
+    },
+    {
+      "id": "macrocreator",
+      "name": "Pulover's Macro Creator",
+      "category": "Utilities",
+      "license": "open-source",
+      "description": "Records and plays back mouse and keyboard actions.",
+      "homepage": "https://www.macrocreator.com",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "Pulover/PuloversMacroCreator", "asset": "^MacroCreator-setup\\.exe$"}
+      ]
+    },
+    {
+      "id": "pycharm",
+      "name": "PyCharm (open source)",
+      "category": "Development",
+      "license": "open-source",
+      "description": "JetBrains' editor for Python, in its open-source build. Copies of the paid Professional edition are never changed.",
+      "homepage": "https://www.jetbrains.com/pycharm/",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "JetBrains/intellij-community", "asset": "^pycharm-[\\d.]+\\.exe$", "older": "^pycharm-community-[\\d.]+\\.exe$", "tag": "^pycharm/"},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "JetBrains/intellij-community", "asset": "^pycharm-[\\d.]+-aarch64\\.exe$", "older": "^pycharm-community-[\\d.]+-aarch64\\.exe$", "tag": "^pycharm/"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "JetBrains/intellij-community", "asset": "^pycharm-[\\d.]+-aarch64\\.dmg$", "older": "^pycharm-community-[\\d.]+-aarch64\\.dmg$", "tag": "^pycharm/"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "JetBrains/intellij-community", "asset": "^pycharm-[\\d.]+\\.tar\\.gz$", "older": "^pycharm-community-[\\d.]+\\.tar\\.gz$", "tag": "^pycharm/"},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "JetBrains/intellij-community", "asset": "^pycharm-[\\d.]+-aarch64\\.tar\\.gz$", "tag": "^pycharm/"}
+      ]
+    },
+    {
+      "id": "libreoffice",
+      "name": "LibreOffice",
+      "category": "Office",
+      "license": "open-source",
+      "description": "Free office suite: documents, spreadsheets and presentations. Opens Microsoft Office files.",
+      "homepage": "https://www.libreoffice.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "html-index", "index": "https://download.documentfoundation.org/libreoffice/stable/", "asset": "^LibreOffice_[\\d.]+_Win_x86-64\\.msi$", "dir": "^\\d+(\\.\\d+)+/$", "path": "win/x86_64/", "sha256_suffix": ".sha256", "older": "^LibreOffice_[\\d.]+_Win_x64\\.msi$"},
+        {"platforms": ["windows-arm64"], "type": "html-index", "index": "https://download.documentfoundation.org/libreoffice/stable/", "asset": "^LibreOffice_[\\d.]+_Win_aarch64\\.msi$", "dir": "^\\d+(\\.\\d+)+/$", "path": "win/aarch64/", "sha256_suffix": ".sha256"},
+        {"platforms": ["macos-arm64"], "type": "html-index", "index": "https://download.documentfoundation.org/libreoffice/stable/", "asset": "^LibreOffice_[\\d.]+_MacOS_aarch64\\.dmg$", "dir": "^\\d+(\\.\\d+)+/$", "path": "mac/aarch64/", "sha256_suffix": ".sha256"},
+        {"platforms": ["linux-x64"], "type": "html-index", "index": "https://download.documentfoundation.org/libreoffice/stable/", "asset": "^LibreOffice_[\\d.]+_Linux_x86-64_deb\\.tar\\.gz$", "dir": "^\\d+(\\.\\d+)+/$", "path": "deb/x86_64/", "sha256_suffix": ".sha256"},
+        {"platforms": ["linux-arm64"], "type": "html-index", "index": "https://download.documentfoundation.org/libreoffice/stable/", "asset": "^LibreOffice_[\\d.]+_Linux_aarch64_deb\\.tar\\.gz$", "dir": "^\\d+(\\.\\d+)+/$", "path": "deb/aarch64/", "sha256_suffix": ".sha256"}
+      ]
+    },
+    {
+      "id": "gimp",
+      "name": "GIMP",
+      "category": "Media",
+      "license": "open-source",
+      "description": "Photo editor and drawing program.",
+      "homepage": "https://www.gimp.org",
+      "targets": [
+        {"platforms": ["windows-x64", "windows-arm64"], "type": "html-index", "index": "https://download.gimp.org/gimp/", "asset": "^gimp-[\\d.]+-setup(-\\d+)?\\.exe$", "path": "windows/", "dir": "^v\\d+\\.\\d*[02468]/$"},
+        {"platforms": ["macos-arm64"], "type": "html-index", "index": "https://download.gimp.org/gimp/", "asset": "^gimp-[\\d.]+-arm64(-\\d+)?\\.dmg$", "path": "macos/", "dir": "^v\\d+\\.\\d*[02468]/$"},
+        {"platforms": ["linux-x64"], "type": "html-index", "index": "https://download.gimp.org/gimp/", "asset": "^GIMP-[\\d.]+-x86_64\\.AppImage$", "path": "linux/", "sha256_file": "SHA256SUMS", "dir": "^v\\d+\\.\\d*[02468]/$"},
+        {"platforms": ["linux-arm64"], "type": "html-index", "index": "https://download.gimp.org/gimp/", "asset": "^GIMP-[\\d.]+-aarch64\\.AppImage$", "path": "linux/", "sha256_file": "SHA256SUMS", "dir": "^v\\d+\\.\\d*[02468]/$"}
+      ]
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "category": "Development",
+      "license": "open-source",
+      "description": "The Python programming language. Each version line (3.12, 3.14, 3.15) is kept separately, because programs can depend on one.",
+      "homepage": "https://www.python.org",
+      "install": "Choose 'Customize installation' and 'Install for all users'. Silent: python-*.exe /quiet InstallAllUsers=1",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "html-index", "index": "https://www.python.org/ftp/python/", "asset": "^python-[\\d.]+-amd64\\.exe$", "dir": "^3\\.\\d+\\.\\d+/$", "line": "^python-\\d+\\.\\d+"},
+        {"platforms": ["windows-arm64"], "type": "html-index", "index": "https://www.python.org/ftp/python/", "asset": "^python-[\\d.]+-arm64\\.exe$", "dir": "^3\\.\\d+\\.\\d+/$", "line": "^python-\\d+\\.\\d+"},
+        {"platforms": ["macos-arm64"], "type": "html-index", "index": "https://www.python.org/ftp/python/", "asset": "^python-[\\d.]+-macos11\\.pkg$", "dir": "^3\\.\\d+\\.\\d+/$", "line": "^python-\\d+\\.\\d+"}
+      ]
+    },
+    {
+      "id": "torbrowser",
+      "name": "Tor Browser",
+      "category": "Web browsers",
+      "license": "open-source",
+      "description": "Private web browser that uses the Tor network. The Windows version runs from any folder.",
+      "homepage": "https://www.torproject.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "html-index", "index": "https://dist.torproject.org/torbrowser/", "asset": "^tor-browser-windows-x86_64-portable-[\\d.]+\\.exe$", "older": "^torbrowser-install-win64-[\\d.]+_ALL\\.exe$", "version": "\\d+(\\.\\d+)+(?=(_ALL)?\\.exe$)", "dir": "^\\d+(\\.\\d+)+/$", "sha256_file": "sha256sums-signed-build.txt"},
+        {"platforms": ["macos-arm64"], "type": "html-index", "index": "https://dist.torproject.org/torbrowser/", "asset": "^tor-browser-macos-[\\d.]+\\.dmg$", "older": "^TorBrowser-[\\d.]+-macos_ALL\\.dmg$", "dir": "^\\d+(\\.\\d+)+/$", "sha256_file": "sha256sums-signed-build.txt"},
+        {"platforms": ["linux-x64"], "type": "html-index", "index": "https://dist.torproject.org/torbrowser/", "asset": "^tor-browser-linux-x86_64-[\\d.]+\\.tar\\.xz$", "version": "\\d+(\\.\\d+)+(?=\\.tar)", "dir": "^\\d+(\\.\\d+)+/$", "sha256_file": "sha256sums-signed-build.txt"},
+        {"platforms": ["linux-arm64"], "type": "html-index", "index": "https://dist.torproject.org/torbrowser/", "asset": "^tor-browser-linux-aarch64-[\\d.]+\\.tar\\.xz$", "dir": "^\\d+(\\.\\d+)+/$", "sha256_file": "sha256sums-signed-build.txt"}
+      ]
+    },
+    {
+      "id": "octave",
+      "name": "GNU Octave",
+      "category": "Science",
+      "license": "open-source",
+      "description": "Calculations and plots, largely compatible with MATLAB.",
+      "homepage": "https://octave.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "html-index", "index": "https://ftp.gnu.org/gnu/octave/windows/", "asset": "^octave-[\\d.]+-w64-installer\\.exe$", "older": "^octave-[\\d.]+-w64\\.(7z|zip)$"}
+      ]
+    },
+    {
+      "id": "putty",
+      "name": "PuTTY",
+      "category": "Development",
+      "license": "open-source",
+      "description": "Connects to other computers with SSH, Telnet or a serial port.",
+      "homepage": "https://www.chiark.greenend.org.uk/~sgtatham/putty/",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "html-index", "index": "https://the.earth.li/~sgtatham/putty/latest/w64/", "asset": "^putty-64bit-[\\d.]+-installer\\.msi$", "sha256_file": "../sha256sums"},
+        {"platforms": ["windows-arm64"], "type": "html-index", "index": "https://the.earth.li/~sgtatham/putty/latest/wa64/", "asset": "^putty-arm64-[\\d.]+-installer\\.msi$", "sha256_file": "../sha256sums"}
+      ]
+    },
+    {
+      "id": "virtualbox",
+      "name": "VirtualBox",
+      "category": "Utilities",
+      "license": "open-source",
+      "description": "Runs other operating systems in a window.",
+      "homepage": "https://www.virtualbox.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "html-index", "index": "https://download.virtualbox.org/virtualbox/", "asset": "^VirtualBox-[\\d.]+-\\d+-Win\\.exe$", "dir": "^\\d+\\.\\d+\\.\\d+/$", "sha256_file": "SHA256SUMS", "version": "\\d+\\.\\d+\\.\\d+-\\d+"},
+        {"platforms": ["macos-arm64"], "type": "html-index", "index": "https://download.virtualbox.org/virtualbox/", "asset": "^VirtualBox-[\\d.]+-\\d+-macOSArm64\\.dmg$", "dir": "^\\d+\\.\\d+\\.\\d+/$", "sha256_file": "SHA256SUMS", "version": "\\d+\\.\\d+\\.\\d+-\\d+"},
+        {"platforms": ["linux-x64"], "type": "html-index", "index": "https://download.virtualbox.org/virtualbox/", "asset": "^VirtualBox-[\\d.]+-\\d+-Linux_amd64\\.run$", "dir": "^\\d+\\.\\d+\\.\\d+/$", "sha256_file": "SHA256SUMS", "version": "\\d+\\.\\d+\\.\\d+-\\d+"}
+      ]
+    },
+    {
+      "id": "digikam",
+      "name": "digiKam",
+      "category": "Media",
+      "license": "open-source",
+      "description": "Organises and edits large photo collections.",
+      "homepage": "https://www.digikam.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "html-index", "index": "https://download.kde.org/stable/digikam/", "asset": "^digiKam-[\\d.]+-Qt6-Win64\\.exe$", "dir": "^\\d+(\\.\\d+)+/$"},
+        {"platforms": ["macos-arm64"], "type": "html-index", "index": "https://download.kde.org/stable/digikam/", "asset": "^digiKam-[\\d.]+-Qt6-MacOS-arm64\\.pkg$", "dir": "^\\d+(\\.\\d+)+/$"},
+        {"platforms": ["linux-x64"], "type": "html-index", "index": "https://download.kde.org/stable/digikam/", "asset": "^digiKam-[\\d.]+-Qt6-x86-64\\.appimage$", "dir": "^\\d+(\\.\\d+)+/$"}
+      ]
+    },
+    {
+      "id": "marble",
+      "name": "Marble",
+      "category": "Education",
+      "license": "open-source",
+      "description": "Virtual globe and world atlas.",
+      "homepage": "https://marble.kde.org",
+      "targets": [
+        {"platforms": ["macos-arm64"], "type": "html-index", "index": "https://files.kde.org/marble/downloads/MacOSX/", "asset": "^Marble-[\\d.]+\\.pkg$"}
+      ]
+    },
+    {
+      "id": "kiwix",
+      "name": "Kiwix",
+      "category": "Education",
+      "license": "open-source",
+      "description": "Reads Wikipedia and other websites offline.",
+      "homepage": "https://kiwix.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "html-index", "index": "https://download.kiwix.org/release/kiwix-desktop/", "asset": "^kiwix-desktop_windows_x64_[\\d.]+(-\\d+)?\\.zip$", "older": "^kiwix-desktop_windows_x64_[\\d.]+-rc\\d+\\.zip$", "version": "(?<=_)\\d+(\\.\\d+)+(-(rc)?\\d+)?(?=\\.\\w+$)"},
+        {"platforms": ["macos-arm64"], "type": "html-index", "index": "https://download.kiwix.org/release/kiwix-macos/", "asset": "^kiwix-macos_[\\d.]+\\.dmg$", "version": "(?<=_)\\d+(\\.\\d+)+(-(rc)?\\d+)?(?=\\.\\w+$)"},
+        {"platforms": ["linux-x64"], "type": "html-index", "index": "https://download.kiwix.org/release/kiwix-desktop/", "asset": "^kiwix-desktop_x86_64_[\\d.]+(-\\d+)?\\.appimage$", "version": "(?<=_)\\d+(\\.\\d+)+(-(rc)?\\d+)?(?=\\.\\w+$)"}
+      ]
+    },
+    {
+      "id": "clonezilla",
+      "name": "Clonezilla Live",
+      "category": "Utilities",
+      "license": "open-source",
+      "description": "Starts from a USB stick and copies or backs up whole disks.",
+      "homepage": "https://clonezilla.org/downloads.php",
+      "match": ["^clonezilla-live-"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "scilab",
+      "name": "Scilab",
+      "category": "Science",
+      "license": "open-source",
+      "description": "Calculations, plots and simulations for engineers and scientists.",
+      "homepage": "https://www.scilab.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "html-index", "index": "https://www.scilab.org/download/latest", "asset": "^scilab-[\\d.]+\\.bin\\.x64\\.exe$"},
+        {"platforms": ["windows-arm64"], "type": "html-index", "index": "https://www.scilab.org/download/latest", "asset": "^scilab-[\\d.]+\\.bin\\.arm64\\.exe$"},
+        {"platforms": ["macos-arm64"], "type": "html-index", "index": "https://www.scilab.org/download/latest", "asset": "^scilab-[\\d.]+-arm64\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "html-index", "index": "https://www.scilab.org/download/latest", "asset": "^scilab-[\\d.]+\\.bin\\.x86_64-linux-gnu\\.tar\\.xz$"}
+      ]
+    },
+    {
+      "id": "lmstudio",
+      "name": "LM Studio",
+      "category": "AI",
+      "license": "freeware",
+      "description": "Finds and runs AI language models on your own computer. The models themselves are downloaded separately.",
+      "homepage": "https://lmstudio.ai",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://lmstudio.ai/download/latest/win32/x64", "file": "^LM-Studio-[\\d.]+-\\d+-x64\\.exe$", "version": "\\d+\\.\\d+\\.\\d+-\\d+"},
+        {"platforms": ["windows-arm64"], "type": "direct", "url": "https://lmstudio.ai/download/latest/win32/arm64", "file": "^LM-Studio-[\\d.]+-\\d+-arm64\\.exe$", "version": "\\d+\\.\\d+\\.\\d+-\\d+"},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://lmstudio.ai/download/latest/darwin/arm64", "file": "^LM-Studio-[\\d.]+-\\d+-arm64\\.dmg$", "version": "\\d+\\.\\d+\\.\\d+-\\d+"},
+        {"platforms": ["linux-x64"], "type": "direct", "url": "https://lmstudio.ai/download/latest/linux/x64", "file": "^LM-Studio-[\\d.]+-\\d+-x64\\.AppImage$", "version": "\\d+\\.\\d+\\.\\d+-\\d+"},
+        {"platforms": ["linux-arm64"], "type": "direct", "url": "https://lmstudio.ai/download/latest/linux/arm64", "file": "^LM-Studio-[\\d.]+-\\d+-arm64\\.AppImage$", "version": "\\d+\\.\\d+\\.\\d+-\\d+"}
+      ]
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "category": "Communication",
+      "license": "freeware",
+      "description": "Voice, video and text chat. Using it needs internet. The Mac download is only a small web installer, so it isn't updated.",
+      "homepage": "https://discord.com",
+      "match": ["^Discord\\.dmg$"],
+      "install": "Installs for the current user only.",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64", "file": "^DiscordSetup\\.exe$", "version": "(?<=/)\\d+\\.\\d+\\.\\d+(?=/)"},
+        {"platforms": ["windows-arm64"], "type": "direct", "url": "https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=arm64", "file": "^DiscordSetup-arm64\\.exe$", "rename": "{stem}-arm64{ext}", "version": "(?<=/)\\d+\\.\\d+\\.\\d+(?=/)"}
+      ]
+    },
+    {
+      "id": "docker",
+      "name": "Docker Desktop",
+      "category": "Development",
+      "license": "freeware",
+      "description": "Runs programs in containers.",
+      "homepage": "https://www.docker.com/products/docker-desktop/",
+      "license_label": "No (free for personal use and small companies)",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe", "file": "^Docker Desktop Installer\\.exe$", "version_url": "https://desktop.docker.com/win/main/amd64/appcast.xml", "version_find": "shortVersionString=\"([\\d.]+)\"", "sha256_url": "https://desktop.docker.com/win/main/amd64/checksums.txt"},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://desktop.docker.com/mac/main/arm64/Docker.dmg", "file": "^Docker\\.dmg$", "version_url": "https://desktop.docker.com/mac/main/arm64/appcast.xml", "version_find": "shortVersionString=\"([\\d.]+)\"", "sha256_url": "https://desktop.docker.com/mac/main/arm64/checksums.txt"}
+      ]
+    },
+    {
+      "id": "vcredist",
+      "name": "Microsoft Visual C++ Redistributable",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Files that many Windows programs need to run.",
+      "homepage": "https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist",
+      "names": ["VC_redist"],
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://aka.ms/vs/17/release/vc_redist.x64.exe", "file": "^VC_redist\\.x64\\.exe$", "version": "(?!)"},
+        {"platforms": ["windows-arm64"], "type": "direct", "url": "https://aka.ms/vs/17/release/vc_redist.arm64.exe", "file": "^VC_redist\\.arm64\\.exe$", "version": "(?!)"}
+      ]
+    },
+    {
+      "id": "dotnet",
+      "name": "Microsoft .NET Desktop Runtime 10",
+      "category": "Utilities",
+      "license": "open-source",
+      "description": "Needed by many Windows programs. Other main versions (6, 8, 9) are left as they are, because programs can depend on one.",
+      "homepage": "https://dotnet.microsoft.com/download",
+      "names": ["windowsdesktop-runtime"],
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe", "file": "^windowsdesktop-runtime-[\\d.]+-win-x64\\.exe$", "line": "^windowsdesktop-runtime-\\d+"},
+        {"platforms": ["windows-arm64"], "type": "direct", "url": "https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-arm64.exe", "file": "^windowsdesktop-runtime-[\\d.]+-win-arm64\\.exe$", "line": "^windowsdesktop-runtime-\\d+"}
+      ]
+    },
+    {
+      "id": "anaconda",
+      "name": "Anaconda",
+      "category": "Science",
+      "license": "freeware",
+      "description": "Python with hundreds of science packages. About 1 GB.",
+      "homepage": "https://www.anaconda.com/download",
+      "license_label": "No (free for personal use and small companies)",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "html-index", "index": "https://repo.anaconda.com/archive/", "asset": "^Anaconda3-[\\d.]+(-\\d+)?-Windows-x86_64\\.exe$", "version": "\\d{4}\\.\\d+(-\\d+)?"},
+        {"platforms": ["macos-arm64"], "type": "html-index", "index": "https://repo.anaconda.com/archive/", "asset": "^Anaconda3-[\\d.]+(-\\d+)?-MacOSX-arm64\\.pkg$", "version": "\\d{4}\\.\\d+(-\\d+)?"},
+        {"platforms": ["linux-x64"], "type": "html-index", "index": "https://repo.anaconda.com/archive/", "asset": "^Anaconda3-[\\d.]+(-\\d+)?-Linux-x86_64\\.sh$", "version": "\\d{4}\\.\\d+(-\\d+)?"},
+        {"platforms": ["linux-arm64"], "type": "html-index", "index": "https://repo.anaconda.com/archive/", "asset": "^Anaconda3-[\\d.]+(-\\d+)?-Linux-aarch64\\.sh$", "version": "\\d{4}\\.\\d+(-\\d+)?"}
+      ]
+    },
+    {
+      "id": "xnconvert",
+      "name": "XnConvert",
+      "category": "Media",
+      "license": "freeware",
+      "description": "Converts and resizes many pictures at once.",
+      "homepage": "https://www.xnview.com/en/xnconvert/",
+      "license_label": "No (free for private use)",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://download.xnview.com/XnConvert-win-x64.exe", "file": "^XnConvert-win-x64\\.exe$", "version_url": "https://www.xnview.com/en/xnconvert/", "version_find": "Version (\\d+(?:\\.\\d+)+)"},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://download.xnview.com/XnConvert-mac.dmg", "file": "^XnConvert-mac\\.dmg$", "version_url": "https://www.xnview.com/en/xnconvert/", "version_find": "Version (\\d+(?:\\.\\d+)+)"},
+        {"platforms": ["linux-x64"], "type": "direct", "url": "https://download.xnview.com/XnConvert-linux-x64.deb", "file": "^XnConvert-linux-x64\\.deb$", "version_url": "https://www.xnview.com/en/xnconvert/", "version_find": "Version (\\d+(?:\\.\\d+)+)"}
+      ]
+    },
+    {
+      "id": "cpuz",
+      "name": "CPU-Z",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Shows details of your processor, mainboard and memory.",
+      "homepage": "https://www.cpuid.com/softwares/cpu-z.html",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "html-index", "index": "https://www.cpuid.com/softwares/cpu-z.html", "asset": "^cpu-z_[\\d.]+-en\\.exe$", "base": "https://download.cpuid.com/cpu-z/"}
+      ]
+    },
+    {
+      "id": "termite",
+      "name": "Termite",
+      "category": "Development",
+      "license": "freeware",
+      "description": "Simple terminal for serial ports.",
+      "homepage": "https://www.compuphase.com/software_termite.htm",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "html-index", "index": "https://www.compuphase.com/software_termite.htm", "asset": "^termite-[\\d.]+\\.exe$"}
+      ]
+    },
+    {
+      "id": "focusrite2",
+      "name": "Focusrite Control 2",
+      "category": "Media",
+      "license": "freeware",
+      "description": "Settings for Focusrite Scarlett audio interfaces.",
+      "homepage": "https://downloads.focusrite.com",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://releases.focusrite.com/com.focusrite.focusrite-control/latest/Focusrite-Control-2.exe", "file": "^Focusrite-Control-2\\.exe$", "version": "(?!)"},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://releases.focusrite.com/com.focusrite.focusrite-control/latest/Focusrite-Control-2.dmg", "file": "^Focusrite-Control-2\\.dmg$", "version": "(?!)"}
+      ]
+    },
+    {
+      "id": "rodecentral",
+      "name": "RODE Central",
+      "category": "Media",
+      "license": "freeware",
+      "description": "Settings and updates for RØDE microphones.",
+      "homepage": "https://rode.com/software",
+      "match": ["^R.DE central Installer.*\\.pkg$", "^R.DE central \\(.*\\.pkg$"],
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://update.rode.com/central/RODE_Central_WIN.zip", "file": "^RODE_Central_WIN\\.zip$", "version": "(?!)"},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://update.rode.com/central/RODE_Central_MACOS.zip", "file": "^RODE_Central_MACOS\\.zip$", "version": "(?!)"}
+      ]
+    },
+    {
+      "id": "rodeconnect",
+      "name": "RODE Connect",
+      "category": "Media",
+      "license": "freeware",
+      "description": "Records and streams with RØDE USB microphones.",
+      "homepage": "https://rode.com/software",
+      "match": ["^R.DE connect Installer.*\\.pkg$", "^R.DE connect \\(.*\\.pkg$"],
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://update.rode.com/connect/RODE_Connect_WIN.zip", "file": "^RODE_Connect_WIN\\.zip$", "version": "(?!)"},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://update.rode.com/connect/RODE_Connect_MACOS.zip", "file": "^RODE_Connect_MACOS\\.zip$", "version": "(?!)"}
+      ]
+    },
+    {
+      "id": "whatsapp",
+      "name": "WhatsApp",
+      "category": "Communication",
+      "license": "freeware",
+      "description": "Messenger. Using it needs internet and a phone. For Windows it only comes from the Microsoft Store.",
+      "homepage": "https://www.whatsapp.com/download",
+      "match": ["^WhatsAppSetup\\.exe$"],
+      "targets": [
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://web.whatsapp.com/desktop/mac_native/release/?configuration=Release", "file": "^WhatsApp-[\\d.]+\\.dmg$"}
+      ]
+    },
+    {
+      "id": "wifiinfoview",
+      "name": "WifiInfoView",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Lists the wireless networks near you with their details.",
+      "homepage": "https://www.nirsoft.net/utils/wifi_information_view.html",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://www.nirsoft.net/utils/wifiinfoview.zip", "file": "^wifiinfoview\\.zip$", "version_url": "https://www.nirsoft.net/utils/wifi_information_view.html", "version_find": "WifiInfoView v(\\d+\\.\\d+)"}
+      ]
+    },
+    {
+      "id": "davinci",
+      "name": "DaVinci Resolve",
+      "category": "Media",
+      "license": "freeware",
+      "description": "Video editor. Its website asks for your details before each download.",
+      "homepage": "https://www.blackmagicdesign.com/products/davinciresolve",
+      "match": ["^DaVinci_Resolve_(?!Studio)"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "codelite",
+      "name": "CodeLite",
+      "category": "Development",
+      "license": "open-source",
+      "description": "Editor for C, C++ and other languages.",
+      "homepage": "https://codelite.org",
+      "match": ["^codelite-"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "codeblocks",
+      "name": "Code::Blocks",
+      "category": "Development",
+      "license": "open-source",
+      "description": "Editor for C and C++.",
+      "homepage": "https://www.codeblocks.org",
+      "match": ["^codeblocks-"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "win32diskimager",
+      "name": "Win32 Disk Imager",
+      "category": "Utilities",
+      "license": "open-source",
+      "description": "Writes disk images to USB sticks and SD cards.",
+      "homepage": "https://sourceforge.net/projects/win32diskimager/",
+      "match": ["^Win32DiskImager-"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "hwinfo",
+      "name": "HWiNFO",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Shows hardware details and temperatures.",
+      "homepage": "https://www.hwinfo.com",
+      "match": ["^hwi_\\d+"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "ultravnc",
+      "name": "UltraVNC",
+      "category": "Utilities",
+      "license": "open-source",
+      "description": "Controls another computer over the network.",
+      "homepage": "https://uvnc.com",
+      "match": ["^UltraVNC_"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "makemkv",
+      "name": "MakeMKV",
+      "category": "Media",
+      "license": "freeware",
+      "description": "Copies DVDs and Blu-rays to video files.",
+      "homepage": "https://www.makemkv.com",
+      "match": ["^Setup_MakeMKV"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "memtest86",
+      "name": "MemTest86",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Tests your computer's memory.",
+      "homepage": "https://www.memtest86.com",
+      "match": ["^memtest86-usb"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "sdformatter",
+      "name": "SD Card Formatter",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Formats SD cards properly.",
+      "homepage": "https://www.sdcard.org/downloads/formatter/",
+      "match": ["^SD Card Formatter"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "easyeda",
+      "name": "EasyEDA",
+      "category": "CAD / Engineering",
+      "license": "freeware",
+      "description": "Designs circuits and circuit boards.",
+      "homepage": "https://easyeda.com",
+      "match": ["^easyeda-"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "edrawings",
+      "name": "eDrawings Viewer",
+      "category": "CAD / Engineering",
+      "license": "freeware",
+      "description": "Opens SOLIDWORKS and other CAD drawings.",
+      "homepage": "https://www.edrawingsviewer.com",
+      "match": ["^eDrawings"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "sketchupmake",
+      "name": "SketchUp Make",
+      "category": "CAD / Engineering",
+      "license": "freeware",
+      "description": "3D modelling program, no longer developed.",
+      "homepage": "https://www.sketchup.com",
+      "match": ["^SketchUpMake"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "meshmixer",
+      "name": "Autodesk Meshmixer",
+      "category": "CAD / Engineering",
+      "license": "freeware",
+      "description": "Repairs and edits 3D meshes, no longer developed.",
+      "homepage": "https://meshmixer.org",
+      "match": ["^Autodesk_Meshmixer"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "netfabb",
+      "name": "netfabb Basic",
+      "category": "CAD / Engineering",
+      "license": "freeware",
+      "description": "Repairs 3D printing files, no longer offered.",
+      "homepage": "https://www.autodesk.com/products/netfabb/",
+      "match": ["^netfabb-free"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "cadassistant",
+      "name": "CAD Assistant",
+      "category": "CAD / Engineering",
+      "license": "freeware",
+      "description": "Opens and converts 3D CAD files.",
+      "homepage": "https://www.opencascade.com/products/cad-assistant/",
+      "match": ["^cad_assistant_"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "calculix",
+      "name": "CalculiX GraphiX",
+      "category": "CAD / Engineering",
+      "license": "open-source",
+      "description": "Prepares and shows CalculiX simulations.",
+      "homepage": "https://www.calculix.de",
+      "match": ["^cgx_[\\d.]+\\."],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "fritzing",
+      "name": "Fritzing",
+      "category": "CAD / Engineering",
+      "license": "open-source",
+      "description": "Draws electronics projects. New versions cost a small fee.",
+      "homepage": "https://fritzing.org",
+      "match": ["^fritzing[-.]\\d"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "labview",
+      "name": "NI LabVIEW Community",
+      "category": "CAD / Engineering",
+      "license": "freeware",
+      "description": "Graphical programming for measurement, for home use.",
+      "homepage": "https://www.ni.com/labview",
+      "match": ["^ni-labview-.*community"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "stm32prog",
+      "name": "STM32CubeProgrammer",
+      "category": "Development",
+      "license": "freeware",
+      "description": "Programs STM32 microcontrollers. The website needs an account.",
+      "homepage": "https://www.st.com/en/development-tools/stm32cubeprog.html",
+      "match": ["^en\\.stm32cubeprg"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "espressifide",
+      "name": "Espressif-IDE",
+      "category": "Development",
+      "license": "open-source",
+      "description": "Editor for ESP32 boards.",
+      "homepage": "https://dl.espressif.com/dl/esp-idf/",
+      "match": ["^espressif-ide-setup"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "teensyduino",
+      "name": "Teensyduino",
+      "category": "Development",
+      "license": "freeware",
+      "description": "Adds Teensy boards to older Arduino versions. Newer ones install it inside Arduino.",
+      "homepage": "https://www.pjrc.com/teensy/td_download.html",
+      "match": ["^TeensyduinoInstall"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "repetierhost",
+      "name": "Repetier-Host",
+      "category": "3D printing",
+      "license": "freeware",
+      "description": "Controls 3D printers from a computer.",
+      "homepage": "https://www.repetier.com",
+      "match": ["^setupRepetierHost"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "jitsi",
+      "name": "Jitsi Desktop",
+      "category": "Communication",
+      "license": "open-source",
+      "description": "Video calls, no longer developed. Jitsi Meet in a browser replaces it.",
+      "homepage": "https://jitsi.org",
+      "match": ["^jitsi-\\d"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "pspp",
+      "name": "PSPP",
+      "category": "Science",
+      "license": "open-source",
+      "description": "Statistics program similar to SPSS.",
+      "homepage": "https://www.gnu.org/software/pspp/",
+      "match": ["^pspp-\\d"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "openhwmon",
+      "name": "Open Hardware Monitor",
+      "category": "Utilities",
+      "license": "open-source",
+      "description": "Shows temperatures and fan speeds.",
+      "homepage": "https://openhardwaremonitor.org",
+      "match": ["^openhardwaremonitor-"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "portableapps",
+      "name": "PortableApps.com Platform",
+      "category": "Utilities",
+      "license": "open-source",
+      "description": "Menu for programs that run from a USB stick.",
+      "homepage": "https://portableapps.com",
+      "match": ["^PortableApps\\.com_Platform"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "kindle",
+      "name": "Kindle",
+      "category": "Education",
+      "license": "freeware",
+      "description": "Reads Kindle books.",
+      "homepage": "https://www.amazon.com/kindle-dbs/fd/kcp",
+      "match": ["^KindleFor(PC|Mac)-installer"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "acroreader",
+      "name": "Adobe Acrobat Reader",
+      "category": "Office",
+      "license": "freeware",
+      "description": "Opens PDF files.",
+      "homepage": "https://get.adobe.com/reader/enterprise/",
+      "match": ["^AcroRdr"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "java8",
+      "name": "Java 8 (Oracle)",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Runs Java programs.",
+      "homepage": "https://www.java.com/download/manual.jsp",
+      "match": ["^jre-8u\\d+"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "streamdeck",
+      "name": "Elgato Stream Deck",
+      "category": "Media",
+      "license": "freeware",
+      "description": "Settings for the Stream Deck.",
+      "homepage": "https://www.elgato.com/downloads",
+      "match": ["^Stream_Deck_"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "logitech",
+      "name": "Logitech software",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Settings for Logitech mice, keyboards and webcams.",
+      "homepage": "https://support.logi.com",
+      "match": ["^logioptionsplus", "^Options_[\\d.]+\\.exe$", "^options_installer", "^SetPoint", "^unifying\\d", "^LogiTuneInstaller", "^Capture_[\\d.]+\\.zip$"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "icue",
+      "name": "Corsair iCUE",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Settings for Corsair keyboards, mice and lights.",
+      "homepage": "https://www.corsair.com/icue",
+      "match": ["^iCUESetup_"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "brother",
+      "name": "Brother printer software",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Drivers and tools for Brother printers.",
+      "homepage": "https://support.brother.com",
+      "match": ["^Brother", "^MFC-\\w+-inst"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "dymo",
+      "name": "DYMO Scale",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Software for DYMO postal scales.",
+      "homepage": "https://www.dymo.com",
+      "match": ["^DYMOScale"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "garminexpress",
+      "name": "Garmin Express",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Updates Garmin watches and navigation devices.",
+      "homepage": "https://www.garmin.com/express",
+      "match": ["^GarminExpress"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "thinkorswim",
+      "name": "thinkorswim",
+      "category": "Office",
+      "license": "freeware",
+      "description": "Stock trading program from Charles Schwab.",
+      "homepage": "https://www.schwab.com/trading/thinkorswim/desktop",
+      "match": ["^thinkorswim_"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "webull",
+      "name": "Webull Desktop",
+      "category": "Office",
+      "license": "freeware",
+      "description": "Stock trading program.",
+      "homepage": "https://www.webull.com/download",
+      "match": ["^Webull Desktop_"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "sideloadly",
+      "name": "Sideloadly",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Puts app files on iPhones and iPads.",
+      "homepage": "https://sideloadly.io",
+      "match": ["^SideloadlySetup"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "xsplit",
+      "name": "XSplit",
+      "category": "Media",
+      "license": "freeware",
+      "description": "Records and streams video.",
+      "homepage": "https://www.xsplit.com",
+      "match": ["^XSplit_"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "aomei",
+      "name": "AOMEI free tools",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Backs up disks and changes partitions.",
+      "homepage": "https://www.aomeitech.com",
+      "match": ["^AOMEIBackupperStd", "^PAssist_Std"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "macriumfree",
+      "name": "Macrium Reflect Free",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Backs up whole disks. The free edition is no longer offered.",
+      "homepage": "https://www.macrium.com",
+      "match": ["^v[\\d.]+_reflect_setup_free"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "vmwarefusion",
+      "name": "VMware Fusion",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Runs other operating systems on a Mac. The website needs an account.",
+      "homepage": "https://www.vmware.com",
+      "match": ["^VMware-Fusion-"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "mobirise",
+      "name": "Mobirise",
+      "category": "Development",
+      "license": "freeware",
+      "description": "Website builder.",
+      "homepage": "https://mobirise.com",
+      "match": ["^MobiriseSetup.*\\.dmg$"],
+      "note": "Download new versions by hand from the website."
+    },
+    {
+      "id": "blendluxcore",
+      "name": "BlendLuxCore",
+      "category": "Media",
+      "license": "open-source",
+      "description": "Realistic rendering for Blender.",
+      "homepage": "https://luxcorerender.org",
+      "offline": false,
+      "note": "Since version 2.10 the add-on downloads its main part from the internet, so your complete older copies are left as they are.",
+      "match": ["^BlendLuxCore-"]
+    },
+    {
+      "id": "dropbox",
+      "name": "Dropbox",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Keeps files in sync over the internet.",
+      "homepage": "https://www.dropbox.com/install",
+      "offline": false,
+      "note": "This file is only a small starter that downloads the program while installing.",
+      "match": ["^DropboxInstaller\\."]
+    },
+    {
+      "id": "avast",
+      "name": "Avast Free Antivirus",
+      "category": "Security",
+      "license": "freeware",
+      "description": "Virus scanner.",
+      "homepage": "https://www.avast.com",
+      "offline": false,
+      "note": "This file is only a small starter that downloads the program while installing.",
+      "match": ["^avast_free_antivirus_setup_online"]
+    },
+    {
+      "id": "malwarebytes",
+      "name": "Malwarebytes",
+      "category": "Security",
+      "license": "freeware",
+      "description": "Finds and removes malware.",
+      "homepage": "https://www.malwarebytes.com",
+      "offline": false,
+      "note": "This file is only a small starter that downloads the program while installing.",
+      "match": ["^MBSetup"]
+    },
+    {
+      "id": "bluestacks",
+      "name": "BlueStacks",
+      "category": "Games",
+      "license": "freeware",
+      "description": "Runs Android games.",
+      "homepage": "https://www.bluestacks.com",
+      "offline": false,
+      "note": "This file is only a small starter that downloads the program while installing.",
+      "match": ["^BlueStacks"]
+    },
+    {
+      "id": "winadk",
+      "name": "Windows ADK",
+      "category": "Development",
+      "license": "freeware",
+      "description": "Microsoft's tools for preparing Windows images.",
+      "homepage": "https://learn.microsoft.com/windows-hardware/get-started/adk-install",
+      "offline": false,
+      "note": "This file is only a small starter that downloads the program while installing.",
+      "match": ["^adk(winpe)?setup\\.exe$"]
+    },
+    {
+      "id": "mediacreation",
+      "name": "Windows Media Creation Tool",
+      "category": "Utilities",
+      "license": "freeware",
+      "description": "Makes a Windows installation stick.",
+      "homepage": "https://www.microsoft.com/software-download/",
+      "offline": false,
+      "note": "This file is only a small starter that downloads the program while installing.",
+      "match": ["^MediaCreationTool"]
+    },
+    {
+      "id": "mingw",
+      "name": "MinGW",
+      "category": "Development",
+      "license": "open-source",
+      "description": "C and C++ compiler for Windows, no longer developed.",
+      "homepage": "https://sourceforge.net/projects/mingw/",
+      "offline": false,
+      "note": "This file is only a small starter that downloads the program while installing.",
+      "match": ["^mingw-get-setup"]
+    },
+    {
+      "id": "turbotax",
+      "name": "TurboTax",
+      "category": "Office",
+      "license": "commercial",
+      "description": "Tax return program.",
+      "homepage": "https://turbotax.intuit.com",
+      "note": "Paid software: never updated or deleted by this app.",
+      "match": ["turbo ?tax"]
+    },
+    {
+      "id": "simplify3d",
+      "name": "Simplify3D",
+      "category": "3D printing",
+      "license": "commercial",
+      "description": "Slicer for 3D printers.",
+      "homepage": "https://www.simplify3d.com",
+      "note": "Paid software: never updated or deleted by this app.",
+      "match": ["^Simplify3D"]
+    },
+    {
+      "id": "sublimetext",
+      "name": "Sublime Text",
+      "category": "Development",
+      "license": "commercial",
+      "description": "Text editor. Free to try, but a licence is needed for continued use.",
+      "homepage": "https://www.sublimetext.com",
+      "note": "Paid software: never updated or deleted by this app.",
+      "match": ["^sublime[_ -]text"]
+    },
+    {
+      "id": "acronis",
+      "name": "Acronis",
+      "category": "Utilities",
+      "license": "commercial",
+      "description": "Backs up whole disks.",
+      "homepage": "https://www.acronis.com",
+      "note": "Paid software: never updated or deleted by this app.",
+      "match": ["^Acronis"]
+    },
+    {
+      "id": "duplicatecleaner",
+      "name": "Duplicate Cleaner",
+      "category": "Utilities",
+      "license": "commercial",
+      "description": "Finds duplicate files.",
+      "homepage": "https://www.duplicatecleaner.com",
+      "note": "Paid software: never updated or deleted by this app.",
+      "match": ["^DuplicateCleaner"]
+    },
+    {
+      "id": "nero",
+      "name": "Nero",
+      "category": "Media",
+      "license": "commercial",
+      "description": "Burns discs.",
+      "homepage": "https://www.nero.com",
+      "note": "Paid software: never updated or deleted by this app.",
+      "match": ["^nero"]
+    },
+    {
+      "id": "qimacros",
+      "name": "QI Macros",
+      "category": "Office",
+      "license": "commercial",
+      "description": "Quality charts for Excel.",
+      "homepage": "https://www.qimacros.com",
+      "note": "Paid software: never updated or deleted by this app.",
+      "match": ["^QIMacros"]
+    },
+    {
+      "id": "alcohol",
+      "name": "Alcohol 120%",
+      "category": "Utilities",
+      "license": "commercial",
+      "description": "Copies and mounts discs.",
+      "homepage": "https://www.alcohol-soft.com",
+      "note": "Paid software: never updated or deleted by this app.",
+      "match": ["^pAlcohol"]
+    },
+    {
+      "id": "adobeacrobatold",
+      "name": "Adobe Acrobat (older editions)",
+      "category": "Office",
+      "license": "commercial",
+      "description": "Adobe's paid PDF editor.",
+      "homepage": "https://www.adobe.com/acrobat.html",
+      "note": "Paid software: never updated or deleted by this app.",
+      "match": ["^adobe acrobat \\d"]
+    },
+    {
+      "id": "thisapp",
+      "name": "Latest Version Software Downloader (this app)",
+      "category": "Utilities",
+      "license": "open-source",
+      "description": "Keeps this folder of offline installers up to date.",
+      "note": "The app does not update itself.",
+      "match": ["^LatestVersionSoftwareDownloader-.*", "^OfflineInstallerUpdater-.*"]
+    }
+  ]
+}

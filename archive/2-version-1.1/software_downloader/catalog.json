@@ -1,0 +1,431 @@
+{
+  "_help": "Built-in catalog. Each target: platforms + a source. Source types: github (repo + asset regex, SHA-256 verified from GitHub), direct (vendor 'latest' URL + file regex), html-index (vendor download directory + asset regex). 'file'/'asset' regexes also identify older local copies to delete. 'rename' avoids name clashes ({stem}{ext}{version}). offline:false marks web-installer-only software.",
+  "software": [
+    {
+      "id": "7zip", "name": "7-Zip", "category": "Utilities", "license": "open-source",
+      "description": "File archiver: opens and creates .zip, .7z, .rar, .tar and many other compressed formats.",
+      "homepage": "https://www.7-zip.org", "install": "Windows silent install: 7z*.exe /S",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-x64\\.exe$"},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-arm64\\.exe$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-mac\\.tar\\.xz$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-linux-x64\\.tar\\.xz$"},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-linux-arm64\\.tar\\.xz$"}
+      ]
+    },
+    {
+      "id": "firefox", "name": "Mozilla Firefox", "category": "Web browsers", "license": "open-source",
+      "description": "Open-source web browser from Mozilla. These are the full offline installers, not the small web stub.",
+      "homepage": "https://www.mozilla.org/firefox/", "install": "Windows silent install: \"Firefox Setup x.exe\" /S",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=en-US", "file": "^Firefox Setup [\\d.]+\\.exe$", "beta": {"url": "https://download.mozilla.org/?product=firefox-beta-latest-ssl&os=win64&lang=en-US", "rename": "{stem} (beta){ext}", "file": "^Firefox Setup [\\d.]+(b\\d+)? \\(beta\\)\\.exe$"}},
+        {"platforms": ["windows-arm64"], "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=win64-aarch64&lang=en-US", "rename": "{stem} ARM64{ext}", "file": "^Firefox Setup [\\d.]+ ARM64\\.exe$", "beta": {"url": "https://download.mozilla.org/?product=firefox-beta-latest-ssl&os=win64-aarch64&lang=en-US", "rename": "{stem} ARM64 (beta){ext}", "file": "^Firefox Setup [\\d.]+(b\\d+)? ARM64 \\(beta\\)\\.exe$"}},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=osx&lang=en-US", "file": "^Firefox [\\d.]+\\.dmg$", "beta": {"url": "https://download.mozilla.org/?product=firefox-beta-latest-ssl&os=osx&lang=en-US", "rename": "{stem} (beta){ext}", "file": "^Firefox [\\d.]+(b\\d+)? \\(beta\\)\\.dmg$"}},
+        {"platforms": ["linux-x64"], "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64&lang=en-US", "file": "^firefox-[\\d.]+\\.tar\\.(xz|bz2)$", "beta": {"url": "https://download.mozilla.org/?product=firefox-beta-latest-ssl&os=linux64&lang=en-US", "rename": "{stem}-beta{ext}", "file": "^firefox-[\\d.]+(b\\d+)?-beta\\.tar\\.(xz|bz2)$"}},
+        {"platforms": ["linux-arm64"], "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64-aarch64&lang=en-US", "rename": "{stem}-arm64{ext}", "file": "^firefox-[\\d.]+-arm64\\.tar\\.(xz|bz2)$", "beta": {"url": "https://download.mozilla.org/?product=firefox-beta-latest-ssl&os=linux64-aarch64&lang=en-US", "rename": "{stem}-arm64-beta{ext}", "file": "^firefox-[\\d.]+(b\\d+)?-arm64-beta\\.tar\\.(xz|bz2)$"}}
+      ]
+    },
+    {
+      "id": "thunderbird", "name": "Mozilla Thunderbird", "category": "Email", "license": "open-source",
+      "description": "Free desktop email, calendar and contacts client from Mozilla.",
+      "homepage": "https://www.thunderbird.net",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://download.mozilla.org/?product=thunderbird-latest-SSL&os=win64&lang=en-US", "file": "^Thunderbird Setup [\\d.]+\\.exe$", "beta": {"url": "https://download.mozilla.org/?product=thunderbird-beta-latest-SSL&os=win64&lang=en-US", "rename": "{stem} (beta){ext}", "file": "^Thunderbird Setup [\\d.]+(b\\d+)? \\(beta\\)\\.exe$"}},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://download.mozilla.org/?product=thunderbird-latest-SSL&os=osx&lang=en-US", "file": "^Thunderbird [\\d.]+\\.dmg$", "beta": {"url": "https://download.mozilla.org/?product=thunderbird-beta-latest-SSL&os=osx&lang=en-US", "rename": "{stem} (beta){ext}", "file": "^Thunderbird [\\d.]+(b\\d+)? \\(beta\\)\\.dmg$"}},
+        {"platforms": ["linux-x64"], "type": "direct", "url": "https://download.mozilla.org/?product=thunderbird-latest-SSL&os=linux64&lang=en-US", "file": "^thunderbird-[\\d.]+\\.tar\\.(xz|bz2)$", "beta": {"url": "https://download.mozilla.org/?product=thunderbird-beta-latest-SSL&os=linux64&lang=en-US", "rename": "{stem}-beta{ext}", "file": "^thunderbird-[\\d.]+(b\\d+)?-beta\\.tar\\.(xz|bz2)$"}}
+      ]
+    },
+    {
+      "id": "chrome", "name": "Google Chrome", "category": "Web browsers", "license": "freeware",
+      "description": "Google's web browser. Windows uses the Enterprise offline MSI, which installs for all users.",
+      "homepage": "https://chromeenterprise.google/browser/download/", "install": "Windows silent install: msiexec /i googlechromestandaloneenterprise*.msi /qn",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi", "file": "^googlechromestandaloneenterprise64\\.msi$", "beta": {"url": "https://dl.google.com/dl/chrome/install/beta/googlechromebetastandaloneenterprise64.msi", "file": "^googlechromebetastandaloneenterprise64\\.msi$"}},
+        {"platforms": ["windows-arm64"], "type": "direct", "url": "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise_arm64.msi", "file": "^googlechromestandaloneenterprise_arm64\\.msi$"},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://dl.google.com/chrome/mac/universal/stable/GGRO/googlechrome.dmg", "file": "^googlechrome\\.dmg$", "beta": {"url": "https://dl.google.com/chrome/mac/universal/beta/googlechromebeta.dmg", "file": "^googlechromebeta\\.dmg$"}},
+        {"platforms": ["linux-x64"], "type": "direct", "url": "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb", "file": "^google-chrome-stable_current_amd64\\.deb$", "beta": {"url": "https://dl.google.com/linux/direct/google-chrome-beta_current_amd64.deb", "file": "^google-chrome-beta_current_amd64\\.deb$"}}
+      ]
+    },
+    {
+      "id": "brave", "name": "Brave Browser", "category": "Web browsers", "license": "open-source",
+      "description": "Privacy-focused Chromium-based web browser with a built-in ad blocker. Uses the standalone (offline) installer.",
+      "homepage": "https://brave.com",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "brave/brave-browser", "asset": "^BraveBrowserStandaloneSetup\\.exe$", "beta": {"asset": "^BraveBrowserStandaloneBetaSetup\\.exe$"}},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "brave/brave-browser", "asset": "^BraveBrowserStandaloneSetupArm64\\.exe$", "beta": {"asset": "^BraveBrowserStandaloneBetaSetupArm64\\.exe$"}},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "brave/brave-browser", "asset": "^Brave-Browser-universal\\.dmg$", "beta": {"asset": "^Brave-Browser-Beta-universal\\.dmg$"}},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "brave/brave-browser", "asset": "^brave-browser_[\\d.]+_amd64\\.deb$", "beta": {"asset": "^brave-browser-beta_[\\d.]+_amd64\\.deb$"}},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "brave/brave-browser", "asset": "^brave-browser_[\\d.]+_arm64\\.deb$", "beta": {"asset": "^brave-browser-beta_[\\d.]+_arm64\\.deb$"}}
+      ]
+    },
+    {
+      "id": "vscode", "name": "Visual Studio Code", "category": "Development", "license": "freeware", "license_label": "No (free; built from open-source Code-OSS)",
+      "description": "Microsoft's free code editor. Windows uses the System installer (all users).",
+      "homepage": "https://code.visualstudio.com", "install": "Windows silent install: VSCodeSetup-*.exe /VERYSILENT /MERGETASKS=!runcode",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://update.code.visualstudio.com/latest/win32-x64/stable", "file": "^VSCode(User)?Setup-x64-[\\d.]+\\.exe$", "beta": {"url": "https://update.code.visualstudio.com/latest/win32-x64/insider", "file": "^VSCodeSetup-x64-[\\d.]+-insider\\.exe$"}},
+        {"platforms": ["windows-arm64"], "type": "direct", "url": "https://update.code.visualstudio.com/latest/win32-arm64/stable", "file": "^VSCode(User)?Setup-arm64-[\\d.]+\\.exe$", "beta": {"url": "https://update.code.visualstudio.com/latest/win32-arm64/insider", "file": "^VSCodeSetup-arm64-[\\d.]+-insider\\.exe$"}},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://update.code.visualstudio.com/latest/darwin-universal/stable", "file": "^VSCode-darwin-universal\\.zip$", "beta": {"url": "https://update.code.visualstudio.com/latest/darwin-universal/insider", "rename": "{stem}-insider{ext}", "file": "^VSCode-darwin-universal-insider\\.zip$"}},
+        {"platforms": ["linux-x64"], "type": "direct", "url": "https://update.code.visualstudio.com/latest/linux-deb-x64/stable", "file": "^code_[\\d.]+-\\d+_amd64\\.deb$", "beta": {"url": "https://update.code.visualstudio.com/latest/linux-deb-x64/insider", "file": "^code-insiders_[\\d.]+-\\d+_amd64\\.deb$"}},
+        {"platforms": ["linux-arm64"], "type": "direct", "url": "https://update.code.visualstudio.com/latest/linux-deb-arm64/stable", "file": "^code_[\\d.]+-\\d+_arm64\\.deb$", "beta": {"url": "https://update.code.visualstudio.com/latest/linux-deb-arm64/insider", "file": "^code-insiders_[\\d.]+-\\d+_arm64\\.deb$"}}
+      ]
+    },
+    {
+      "id": "git", "name": "Git for Windows", "category": "Development", "license": "open-source",
+      "description": "Git version control for Windows, including Git Bash and Git GUI.",
+      "homepage": "https://gitforwindows.org", "install": "Silent install: Git-*.exe /VERYSILENT /NORESTART",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "git-for-windows/git", "asset": "^Git-[\\d.]+-64-bit\\.exe$", "beta": {"asset": "^Git-[\\d.]+-rc\\d+-64-bit\\.exe$"}},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "git-for-windows/git", "asset": "^Git-[\\d.]+-arm64\\.exe$", "beta": {"asset": "^Git-[\\d.]+-rc\\d+-arm64\\.exe$"}}
+      ]
+    },
+    {
+      "id": "notepadpp", "name": "Notepad++", "category": "Development", "license": "open-source",
+      "description": "Lightweight text and source-code editor for Windows with tabs and syntax highlighting.",
+      "homepage": "https://notepad-plus-plus.org", "install": "Silent install: npp.*.Installer.*.exe /S",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "notepad-plus-plus/notepad-plus-plus", "asset": "^npp\\.[\\d.]+\\.Installer\\.x64\\.exe$"},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "notepad-plus-plus/notepad-plus-plus", "asset": "^npp\\.[\\d.]+\\.Installer\\.arm64\\.exe$"}
+      ]
+    },
+    {
+      "id": "keepassxc", "name": "KeePassXC", "category": "Security", "license": "open-source",
+      "description": "Offline password manager that stores your passwords in an encrypted local database.",
+      "homepage": "https://keepassxc.org", "install": "Windows silent install: msiexec /i KeePassXC-*.msi /qn",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+(-\\d+)?-x64\\.msi$", "beta": {"asset": "^KeePassXC-[\\d.]+-(beta|rc)\\d+-x64\\.msi$"}},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+(-\\d+)?-ARM64\\.msi$", "beta": {"asset": "^KeePassXC-[\\d.]+-(beta|rc)\\d+-ARM64\\.msi$"}},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+(-\\d+)?-arm64\\.dmg$", "beta": {"asset": "^KeePassXC-[\\d.]+-(beta|rc)\\d+-arm64\\.dmg$"}},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+(-\\d+)?-x86_64\\.AppImage$", "beta": {"asset": "^KeePassXC-[\\d.]+-(beta|rc)\\d+-x86_64\\.AppImage$"}},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+(-\\d+)?-aarch64\\.AppImage$", "beta": {"asset": "^KeePassXC-[\\d.]+-(beta|rc)\\d+-aarch64\\.AppImage$"}}
+      ]
+    },
+    {
+      "id": "obs", "name": "OBS Studio", "category": "Media", "license": "open-source",
+      "description": "Free software for screen recording and live streaming.",
+      "homepage": "https://obsproject.com",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "obsproject/obs-studio", "asset": "^OBS-Studio-[\\d.]+-Windows-x64-Installer\\.exe$", "beta": {"asset": "^OBS-Studio-[\\d.]+-(beta|rc)\\d+-Windows-x64-Installer\\.exe$"}},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "obsproject/obs-studio", "asset": "^OBS-Studio-[\\d.]+-Windows-arm64\\.zip$", "beta": {"asset": "^OBS-Studio-[\\d.]+-(beta|rc)\\d+-Windows-arm64\\.zip$"}},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "obsproject/obs-studio", "asset": "^OBS-Studio-[\\d.]+-macOS-Apple\\.dmg$", "beta": {"asset": "^OBS-Studio-[\\d.]+-(beta|rc)\\d+-macOS-Apple\\.dmg$"}},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "obsproject/obs-studio", "asset": "^OBS-Studio-[\\d.]+-Ubuntu-[\\d.]+-x86_64\\.deb$", "beta": {"asset": "^OBS-Studio-[\\d.]+-(beta|rc)\\d+-Ubuntu-[\\d.]+-x86_64\\.deb$"}}
+      ]
+    },
+    {
+      "id": "audacity", "name": "Audacity", "category": "Media", "license": "open-source",
+      "description": "Free audio editor and recorder.",
+      "homepage": "https://www.audacityteam.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "audacity/audacity", "asset": "^audacity-win-[\\d.]+-(x86_64\\.msi|64bit\\.exe)$", "beta": {"asset": "^audacity-(win-)?[\\d.]+-(alpha|beta|rc)\\.?-?\\d+-x86_64\\.msi$"}},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "audacity/audacity", "asset": "^audacity-win-[\\d.]+-arm64\\.msi$", "beta": {"asset": "^audacity-(win-)?[\\d.]+-(alpha|beta|rc)\\.?-?\\d+-(arm64|aarch64)\\.msi$"}},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "audacity/audacity", "asset": "^audacity-macOS-[\\d.]+-universal\\.dmg$", "beta": {"asset": "^audacity-(macOS-)?[\\d.]+-(alpha|beta|rc)\\.?-?\\d+-universal\\.dmg$"}},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "audacity/audacity", "asset": "^audacity-linux-[\\d.]+-(x86_64|x64).*\\.AppImage$", "beta": {"asset": "^audacity-(linux-)?[\\d.]+-(alpha|beta|rc)\\.?-?\\d+-x86_64\\.AppImage$"}},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "audacity/audacity", "asset": "^audacity-linux-[\\d.]+-aarch64\\.AppImage$", "beta": {"asset": "^audacity-(linux-)?[\\d.]+-(alpha|beta|rc)\\.?-?\\d+-aarch64\\.AppImage$"}}
+      ]
+    },
+    {
+      "id": "vlc", "name": "VLC media player", "category": "Media", "license": "open-source",
+      "description": "Plays almost any video or audio file, DVD or stream without extra codecs. On Linux, install it from your distribution instead.",
+      "homepage": "https://www.videolan.org/vlc/", "install": "Windows silent install: vlc-*-win64.exe /S",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "html-index", "index": "https://download.videolan.org/pub/videolan/vlc/last/win64/", "asset": "^vlc-[\\d.]+-win64\\.exe$", "sha256_suffix": ".sha256"},
+        {"platforms": ["macos-arm64"], "type": "html-index", "index": "https://download.videolan.org/pub/videolan/vlc/last/macosx/", "asset": "^vlc-[\\d.]+-arm64\\.dmg$"}
+      ]
+    },
+    {
+      "id": "powertoys", "name": "Microsoft PowerToys", "category": "Utilities", "license": "open-source",
+      "description": "Windows power-user tools: FancyZones window layouts, PowerRename, color picker, Run launcher and more. Machine-wide installer.",
+      "homepage": "https://learn.microsoft.com/windows/powertoys/",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "microsoft/PowerToys", "asset": "^PowerToysSetup-[\\d.]+-x64\\.exe$", "beta": {}},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "microsoft/PowerToys", "asset": "^PowerToysSetup-[\\d.]+-arm64\\.exe$", "beta": {}}
+      ]
+    },
+    {
+      "id": "sharex", "name": "ShareX", "category": "Utilities", "license": "open-source",
+      "description": "Screenshot and screen-recording tool with annotation and upload options.",
+      "homepage": "https://getsharex.com",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "ShareX/ShareX", "asset": "^ShareX-[\\d.]+-setup(-x64)?\\.exe$", "beta": {}}
+      ]
+    },
+    {
+      "id": "rufus", "name": "Rufus", "category": "Utilities", "license": "open-source",
+      "description": "Creates bootable USB drives from ISO images (e.g. to install Windows or Linux). Portable, no install needed.",
+      "homepage": "https://rufus.ie",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "pbatard/rufus", "asset": "^rufus-[\\d.]+\\.exe$"},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "pbatard/rufus", "asset": "^rufus-[\\d.]+_arm64\\.exe$"}
+      ]
+    },
+    {
+      "id": "localsend", "name": "LocalSend", "category": "Utilities", "license": "open-source",
+      "description": "Sends files between nearby devices over your local network, with no internet or account needed.",
+      "homepage": "https://localsend.org",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "localsend/localsend", "asset": "^LocalSend-[\\d.]+-windows-x86-64\\.exe$"},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "localsend/localsend", "asset": "^LocalSend-[\\d.]+-windows-arm-64\\.zip$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "localsend/localsend", "asset": "^LocalSend-[\\d.]+\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "localsend/localsend", "asset": "^LocalSend-[\\d.]+-linux-x86-64\\.AppImage$"},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "localsend/localsend", "asset": "^LocalSend-[\\d.]+-linux-arm-64\\.deb$"}
+      ]
+    },
+
+    {
+      "id": "solidworks", "name": "SOLIDWORKS", "category": "CAD / Engineering", "license": "commercial",
+      "description": "Dassault Systemes 3D CAD software for mechanical design and engineering drawings.",
+      "homepage": "https://www.solidworks.com",
+      "note": "Paid software: installers come from your licence portal, so this app never updates or deletes it.",
+      "match": ["solid ?works", "^SW\\d{4}.*SP\\d", "^swinstall"]
+    },
+    {
+      "id": "autocad", "name": "Autodesk AutoCAD", "category": "CAD / Engineering", "license": "commercial",
+      "description": "Autodesk's 2D/3D drafting and design software.",
+      "homepage": "https://www.autodesk.com/products/autocad/",
+      "note": "Paid software: never updated or deleted by this app.",
+      "match": ["^AutoCAD[ _]"]
+    },
+    {
+      "id": "matlab", "name": "MATLAB", "category": "CAD / Engineering", "license": "commercial",
+      "description": "MathWorks numerical computing environment and programming language.",
+      "homepage": "https://www.mathworks.com",
+      "note": "Paid software: never updated or deleted by this app.",
+      "match": ["^matlab[ _]R\\d{4}"]
+    },
+    {
+      "id": "acrobatpro", "name": "Adobe Acrobat Pro", "category": "Office", "license": "commercial",
+      "description": "Adobe's paid PDF editor (not the free Acrobat Reader).",
+      "homepage": "https://www.adobe.com/acrobat.html",
+      "note": "Paid software: never updated or deleted by this app.",
+      "match": ["^Acrobat_DC_Web", "^Acrobat ?Pro"]
+    },
+
+    {
+      "id": "steam", "name": "Steam", "category": "Games", "license": "freeware", "offline": false,
+      "description": "Valve's game store and launcher.",
+      "homepage": "https://store.steampowered.com",
+      "note": "Valve only publishes SteamSetup, a small bootstrapper that downloads the client during install. Workaround: after installing once, back up the whole Steam folder.",
+      "match": ["^SteamSetup.*\\.exe$", "^steam_latest\\.deb$", "^steam\\.dmg$"]
+    },
+    {
+      "id": "spotify", "name": "Spotify", "category": "Media", "license": "freeware", "offline": false,
+      "description": "Music streaming app.",
+      "homepage": "https://www.spotify.com/download/",
+      "note": "SpotifySetup.exe is a web installer; no full offline package is offered.",
+      "match": ["^SpotifySetup.*\\.exe$", "^SpotifyInstaller.*\\.zip$"]
+    },
+    {
+      "id": "office", "name": "Microsoft 365 / Office", "category": "Office", "license": "commercial", "offline": false,
+      "description": "Microsoft Word, Excel, PowerPoint, Outlook.",
+      "homepage": "https://learn.microsoft.com/microsoft-365-apps/deploy/overview-office-deployment-tool",
+      "note": "OfficeSetup.exe is a Click-to-Run web installer. For an offline copy use Microsoft's Office Deployment Tool: setup.exe /download config.xml.",
+      "match": ["^OfficeSetup.*\\.exe$", "^Setup\\.(X64|X86|Def)\\..*\\.exe$"]
+    },
+    {
+      "id": "adobecc", "name": "Adobe Creative Cloud", "category": "Media", "license": "commercial", "offline": false,
+      "description": "Adobe's app manager for Photoshop, Premiere, Acrobat and the rest.",
+      "homepage": "https://www.adobe.com/creativecloud.html",
+      "note": "Creative Cloud Set-Up downloads everything during install. Offline packages are only available to enterprise admins via the Adobe Admin Console.",
+      "match": ["^Creative_Cloud_Set-Up.*\\.(exe|dmg)$"]
+    },
+    {
+      "id": "battlenet", "name": "Battle.net", "category": "Games", "license": "freeware", "offline": false,
+      "description": "Blizzard's game launcher.",
+      "homepage": "https://download.battle.net",
+      "note": "Battle.net-Setup is a web installer only.",
+      "match": ["^Battle\\.net-Setup.*\\.(exe|zip)$"]
+    },
+    {
+      "id": "eaapp", "name": "EA app", "category": "Games", "license": "freeware", "offline": false,
+      "description": "Electronic Arts' game launcher.",
+      "homepage": "https://www.ea.com/ea-app",
+      "note": "EAappInstaller is a web installer only.",
+      "match": ["^EAappInstaller.*\\.exe$"]
+    },
+    {
+      "id": "arduino",
+      "name": "Arduino IDE",
+      "category": "Development",
+      "license": "open-source",
+      "description": "Editor for writing programs and uploading them to Arduino and compatible boards. The Windows build is x64 and also runs on ARM64 PCs.",
+      "homepage": "https://www.arduino.cc/en/software",
+      "targets": [
+        {"platforms": ["windows-x64", "windows-arm64"], "type": "github", "repo": "arduino/arduino-ide", "asset": "^arduino-ide_[\\d.]+_Windows_64bit\\.exe$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "arduino/arduino-ide", "asset": "^arduino-ide_[\\d.]+_macOS_arm64\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "arduino/arduino-ide", "asset": "^arduino-ide_[\\d.]+_Linux_64bit\\.AppImage$"}
+      ]
+    },
+    {
+      "id": "rpiimager",
+      "name": "Raspberry Pi Imager",
+      "category": "Utilities",
+      "license": "open-source",
+      "description": "Writes Raspberry Pi OS and other system images to SD cards and USB drives.",
+      "homepage": "https://www.raspberrypi.com/software/",
+      "targets": [
+        {"platforms": ["windows-x64", "windows-arm64"], "type": "github", "repo": "raspberrypi/rpi-imager", "asset": "^imager_[\\d.]+\\.exe$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "raspberrypi/rpi-imager", "asset": "^imager_[\\d.]+\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "raspberrypi/rpi-imager", "asset": "^imager_[\\d.]+_amd64\\.AppImage$"},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "raspberrypi/rpi-imager", "asset": "^imager_[\\d.]+_arm64\\.AppImage$"}
+      ]
+    },
+    {
+      "id": "ubuntu",
+      "name": "Ubuntu Desktop (long-term support)",
+      "category": "Operating systems",
+      "license": "open-source",
+      "description": "Popular, beginner-friendly Linux operating system. This keeps the newest long-term support (LTS) release. Installs without internet. Large download (over 5 GB).",
+      "homepage": "https://ubuntu.com/download/desktop",
+      "install": "Write it to a USB stick with Raspberry Pi Imager, Rufus or balenaEtcher, then start the PC from it.",
+      "targets": [
+        {"platforms": ["os-x64"], "type": "html-index", "index": "https://releases.ubuntu.com/", "dir": "^\\d[02468]\\.04(\\.\\d+)*/$", "path": "", "asset": "^ubuntu-[\\d.]+-desktop-amd64\\.iso$", "sha256_file": "SHA256SUMS", "line": "^ubuntu-\\d+\\.\\d+"},
+        {"platforms": ["os-arm64"], "type": "html-index", "index": "https://cdimage.ubuntu.com/releases/", "dir": "^\\d[02468]\\.04(\\.\\d+)*/$", "path": "release/", "asset": "^ubuntu-[\\d.]+-desktop-arm64\\.iso$", "sha256_file": "SHA256SUMS", "line": "^ubuntu-\\d+\\.\\d+"}
+      ]
+    },
+    {
+      "id": "linuxmint",
+      "name": "Linux Mint (Cinnamon)",
+      "category": "Operating systems",
+      "license": "open-source",
+      "description": "Linux operating system that feels familiar to Windows users. Installs without internet. Large download (about 3 GB).",
+      "homepage": "https://linuxmint.com/download.php",
+      "install": "Write it to a USB stick with Raspberry Pi Imager, Rufus or balenaEtcher, then start the PC from it.",
+      "targets": [
+        {"platforms": ["os-x64"], "type": "html-index", "index": "https://mirrors.kernel.org/linuxmint/stable/", "dir": "^\\d+(\\.\\d+)*/$", "path": "", "asset": "^linuxmint-[\\d.]+-cinnamon-64bit\\.iso$", "version": "(?<=linuxmint-)\\d+(\\.\\d+)*", "sha256_file": "sha256sum.txt", "line": "^linuxmint-\\d+"}
+      ]
+    },
+    {
+      "id": "debian",
+      "name": "Debian (DVD, full installer)",
+      "category": "Operating systems",
+      "license": "open-source",
+      "description": "Stable, dependable Linux operating system. This is the DVD image, which includes a desktop and installs without internet. Large download (about 4 GB).",
+      "homepage": "https://www.debian.org/distrib/",
+      "install": "Write it to a USB stick with Raspberry Pi Imager, Rufus or balenaEtcher, then start the PC from it.",
+      "targets": [
+        {"platforms": ["os-x64"], "type": "html-index", "index": "https://cdimage.debian.org/debian-cd/current/amd64/iso-dvd/", "asset": "^debian-[\\d.]+-amd64-DVD-1\\.iso$", "sha256_file": "SHA256SUMS", "line": "^debian-\\d+"},
+        {"platforms": ["os-arm64"], "type": "html-index", "index": "https://cdimage.debian.org/debian-cd/current/arm64/iso-dvd/", "asset": "^debian-[\\d.]+-arm64-DVD-1\\.iso$", "sha256_file": "SHA256SUMS", "line": "^debian-\\d+"}
+      ]
+    },
+    {
+      "id": "fedora",
+      "name": "Fedora Workstation",
+      "category": "Operating systems",
+      "license": "open-source",
+      "description": "Linux operating system with the newest desktop technology, sponsored by Red Hat. Installs without internet. Large download (about 3 GB).",
+      "homepage": "https://fedoraproject.org/workstation/",
+      "install": "Write it to a USB stick with Raspberry Pi Imager, Rufus or balenaEtcher, then start the PC from it.",
+      "targets": [
+        {"platforms": ["os-x64"], "type": "fedora", "arch": "x86_64", "asset": "^Fedora-Workstation-Live-\\d+-[\\d.]+\\.x86_64\\.iso$", "version": "\\d+-\\d+(\\.\\d+)*", "line": "^Fedora-Workstation-Live-\\d+"},
+        {"platforms": ["os-arm64"], "type": "fedora", "arch": "aarch64", "asset": "^Fedora-Workstation-Live-\\d+-[\\d.]+\\.aarch64\\.iso$", "version": "\\d+-\\d+(\\.\\d+)*", "line": "^Fedora-Workstation-Live-\\d+"}
+      ]
+    },
+    {
+      "id": "cachyos",
+      "name": "CachyOS (desktop)",
+      "category": "Operating systems",
+      "license": "open-source",
+      "description": "Fast, Arch-based Linux operating system tuned for modern PCs and gaming. Its installer downloads some parts, so it needs internet while installing. Large download (about 3 GB).",
+      "homepage": "https://cachyos.org/download/",
+      "install": "Write it to a USB stick with Raspberry Pi Imager, Rufus or balenaEtcher, then start the PC from it.",
+      "targets": [
+        {"platforms": ["os-x64"], "type": "html-index", "index": "https://mirror.cachyos.org/ISO/desktop/", "dir": "^\\d{6}/$", "path": "", "asset": "^cachyos-desktop-linux-\\d{6}\\.iso$", "version": "\\d{6}", "sha256_suffix": ".sha256"}
+      ]
+    },
+    {
+      "id": "windowsiso",
+      "name": "Windows 10 / 11 (installation image)",
+      "category": "Operating systems",
+      "license": "freeware",
+      "description": "Microsoft's operating system. Microsoft only hands out temporary download links, so new versions have to be downloaded by hand from its website. Your files are listed here but never changed.",
+      "homepage": "https://www.microsoft.com/software-download/",
+      "install": "Write it to a USB stick with Rufus, then start the PC from it.",
+      "license_label": "No (needs a license)",
+      "match": ["^(Win|Windows|en-us_windows|en_windows)[ _.-]?1[01][^/]*\\.iso$"]
+    },
+    {
+      "id": "raspios",
+      "name": "Raspberry Pi OS (full, 64-bit)",
+      "category": "Operating systems",
+      "license": "open-source",
+      "license_label": "Mostly",
+      "description": "Operating system image for Raspberry Pi, with desktop and recommended software. Write it to an SD card with Raspberry Pi Imager. Large download (over 3 GB).",
+      "homepage": "https://www.raspberrypi.com/software/operating-systems/",
+      "targets": [
+        {"platforms": ["raspberry-pi"], "type": "direct", "url": "https://downloads.raspberrypi.com/raspios_full_arm64_latest", "file": "^\\d{4}-\\d{2}-\\d{2}-raspios-\\w+-arm64-full\\.img\\.xz$", "version": "\\d{4}-\\d{2}-\\d{2}", "sha256_url": "https://downloads.raspberrypi.com/raspios_full_arm64_latest.sha256"}
+      ]
+    },
+    {
+      "id": "githubdesktop",
+      "name": "GitHub Desktop",
+      "category": "Development",
+      "license": "open-source",
+      "description": "Graphical app for working with Git and GitHub projects without the command line. Windows uses the all-users MSI.",
+      "homepage": "https://desktop.github.com",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://central.github.com/deployments/desktop/desktop/latest/win32?format=msi", "file": "^GitHubDesktopSetup-x64(-[\\d.]+)?\\.(exe|msi)$", "rename": "{stem}-{version}{ext}"},
+        {"platforms": ["windows-arm64"], "type": "direct", "url": "https://central.github.com/deployments/desktop/desktop/latest/win32-arm64?format=msi", "file": "^GitHubDesktopSetup-arm64(-[\\d.]+)?\\.(exe|msi)$", "rename": "{stem}-{version}{ext}"},
+        {"platforms": ["macos-arm64"], "type": "direct", "url": "https://central.github.com/deployments/desktop/desktop/latest/darwin-arm64", "file": "^GitHubDesktop-arm64(-[\\d.]+)?\\.zip$", "rename": "{stem}-{version}{ext}"}
+      ]
+    },
+    {
+      "id": "solidcraft",
+      "name": "SolidCraft",
+      "category": "CAD / Engineering",
+      "license": "open-source",
+      "description": "Parametric 3D CAD program for designing parts and assemblies.",
+      "homepage": "https://solidcraft.io",
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "github", "repo": "tangency-labs/solidcraft", "asset": "^solidcraft-[\\d.]+-windows-x64\\.msi$"},
+        {"platforms": ["windows-arm64"], "type": "github", "repo": "tangency-labs/solidcraft", "asset": "^solidcraft-[\\d.]+-windows-arm64\\.msi$"},
+        {"platforms": ["macos-arm64"], "type": "github", "repo": "tangency-labs/solidcraft", "asset": "^solidcraft-[\\d.]+-macos-universal\\.dmg$"},
+        {"platforms": ["linux-x64"], "type": "github", "repo": "tangency-labs/solidcraft", "asset": "^solidcraft-[\\d.]+-linux-x86_64\\.AppImage$"},
+        {"platforms": ["linux-arm64"], "type": "github", "repo": "tangency-labs/solidcraft", "asset": "^solidcraft-[\\d.]+-linux-aarch64\\.AppImage$"}
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "category": "AI",
+      "license": "freeware",
+      "description": "Anthropic's AI assistant desktop app. 'Claude Setup.exe' is only a small web installer; this keeps the full offline MSIX package. Using Claude itself needs internet.",
+      "homepage": "https://claude.ai/download",
+      "install": "All users (admin PowerShell): Add-AppxProvisionedPackage -Online -SkipLicense -PackagePath <file>",
+      "match": ["^Claude[ _-]?Setup.*\\.exe$"],
+      "targets": [
+        {"platforms": ["windows-x64"], "type": "direct", "url": "https://claude.ai/api/desktop/win32/x64/msix/latest/redirect", "file": "^Claude-[\\d.]+-x64\\.msix$", "version": "(?<=/)\\d+(?:\\.\\d+)+(?=/)", "rename": "Claude-{version}-x64{ext}"},
+        {"platforms": ["windows-arm64"], "type": "direct", "url": "https://claude.ai/api/desktop/win32/arm64/msix/latest/redirect", "file": "^Claude-[\\d.]+-arm64\\.msix$", "version": "(?<=/)\\d+(?:\\.\\d+)+(?=/)", "rename": "Claude-{version}-arm64{ext}"}
+      ]
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "category": "AI",
+      "license": "freeware",
+      "offline": false,
+      "description": "OpenAI's AI assistant desktop app.",
+      "homepage": "https://chatgpt.com/download",
+      "note": "'ChatGPT Installer.exe' is a small Microsoft Store web installer that downloads the app during install.",
+      "match": ["^ChatGPT[ _-]?Installer.*\\.exe$"]
+    },
+    {
+      "id": "qairt",
+      "name": "Qualcomm AI Runtime SDK (QAIRT)",
+      "category": "Development",
+      "license": "freeware",
+      "description": "Qualcomm's SDK for running AI models on Snapdragon processors, including the Hexagon NPU.",
+      "homepage": "https://www.qualcomm.com/developer/software/qualcomm-ai-engine-direct-sdk",
+      "note": "No automatic 'latest version' link is known, so check Qualcomm's site by hand.",
+      "match": ["^v2\\.\\d+\\.\\d+\\.\\d{6}\\.zip$", "^qairt.*\\.zip$"]
+    },
+    {
+      "id": "thisapp",
+      "name": "Latest Version Software Downloader (this app)",
+      "category": "Utilities",
+      "license": "open-source",
+      "description": "Keeps this folder of offline installers up to date.",
+      "note": "The app does not update itself.",
+      "match": ["^LatestVersionSoftwareDownloader-.*", "^OfflineInstallerUpdater-.*"]
+    }
+  ]
+}
